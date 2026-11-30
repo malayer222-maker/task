@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaskFlow — داشبورد مدیریت فعالیت‌ها</title>
+<style>
+@font-face{font-family:Vazirmatn;font-weight:400;font-display:swap;src:url(fonts/vazirmatn-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Vazirmatn;font-weight:500;font-display:swap;src:url(fonts/vazirmatn-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Vazirmatn;font-weight:600;font-display:swap;src:url(fonts/vazirmatn-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Vazirmatn;font-weight:700;font-display:swap;src:url(fonts/vazirmatn-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Vazirmatn;font-weight:800;font-display:swap;src:url(fonts/vazirmatn-arabic-800-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Vazirmatn;font-weight:900;font-display:swap;src:url(fonts/vazirmatn-arabic-900-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Vazirmatn;font-weight:400 900;font-display:swap;src:url(fonts/vazirmatn-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2')}
+
+
+:root{
+--navy:#071337;--navy2:#111c52;--purple:#653cff;--purple2:#8b63ff;--blue:#247cff;
+--cyan:#2ed7ff;--green:#20c98a;--orange:#ff9d1c;--red:#ef4e5f;
+--ink:#182353;--muted:#69749b;--line:#dfe5f5;--white:#fff;
+--glass:rgba(250,252,255,.78);--shadow:0 18px 48px rgba(45,65,145,.15);
+}
+*{box-sizing:border-box} body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);background:
+radial-gradient(circle at 12% 10%,rgba(120,185,255,.34),transparent 27%),
+radial-gradient(circle at 82% 12%,rgba(157,128,255,.30),transparent 28%),
+radial-gradient(circle at 70% 88%,rgba(90,211,255,.20),transparent 26%),
+radial-gradient(circle at 20% 82%,rgba(196,173,255,.18),transparent 24%),
+linear-gradient(135deg,#eaf5ff 0%,#f0edff 46%,#e8f8ff 100%);
+min-height:100vh;background-attachment:fixed}
+button,input,select,textarea{font:inherit}button{cursor:pointer} a{text-decoration:none;color:inherit}
+.app{min-height:100vh;display:flex}
+.sidebar{position:fixed;right:0;top:0;bottom:0;width:250px;padding:22px 15px;z-index:20;color:#fff;
+background:radial-gradient(circle at 50% 16%,rgba(112,86,255,.34),transparent 30%),linear-gradient(180deg,#071033,#101b4d 55%,#17246a);
+box-shadow:-16px 0 45px rgba(22,25,84,.24);overflow:auto}
+.logo-box{height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.logo{width:125px;height:88px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(97,212,255,.35))}
+.brand{font-size:28px;font-weight:900;margin-top:5px;letter-spacing:-1px}
+.brand-sub{font-size:9px;color:#d8ddff;margin-top:2px}
+.nav{display:flex;align-items:center;gap:14px;padding:13px 17px;border-radius:16px;margin:7px 0;color:#f7f8ff;font-size:12px;transition:.2s}
+.nav:hover{background:rgba(255,255,255,.09);transform:translateX(-2px)}
+.nav.active{background:linear-gradient(100deg,#6637ff,#7b55ff);box-shadow:0 12px 28px rgba(83,47,255,.35)}
+.nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.side-label{font-size:8px;color:#aeb8e7;margin:22px 10px 8px}
+.side-line{height:1px;background:rgba(255,255,255,.13);margin:20px 10px}
+.author{margin:24px 3px 5px;padding:19px 10px;border-radius:20px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);text-align:center}
+.author .crown{font-size:22px;margin-bottom:7px} .author small{display:block;font-size:8px;color:#d2d7fa} .author strong{display:block;font-size:17px;margin-top:6px} .heart{color:#ff5872;font-size:20px;margin-top:4px}
+.main{margin-right:250px;width:calc(100% - 250px);padding:18px 20px 28px}
+.top{display:grid;grid-template-columns:280px 1fr 210px;gap:18px;align-items:center;padding:16px 20px;border-radius:20px;
+background:linear-gradient(120deg,rgba(255,255,255,.50),rgba(255,255,255,.74));border:1px solid rgba(255,255,255,.68);
+box-shadow:var(--shadow);backdrop-filter:blur(22px);margin-bottom:15px}
+.clockbox{display:flex;align-items:center;gap:14px;direction:ltr}
+.analog{width:92px;height:92px;border-radius:50%;position:relative;background:radial-gradient(circle,#11194b 0 64%,#4a65e6 65% 68%,#a7dfff 69% 72%,#7b58ff 73% 100%);
+box-shadow:0 0 24px rgba(85,83,255,.65),inset 0 0 10px #fff5}
+.analog:before{content:"";position:absolute;inset:10px;border-radius:50%;border:1px solid #ffffff55}
+.hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;background:#fff;border-radius:5px}
+.hand.h{height:26px;width:3px;transform:translateX(-50%) rotate(48deg)} .hand.m{height:33px;width:2px;transform:translateX(-50%) rotate(60deg);background:#dce8ff}
+.hand.s{height:38px;width:1px;transform:translateX(-50%) rotate(215deg);background:#ffb21d}
+.dotc{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;left:calc(50% - 4px);top:calc(50% - 4px)}
+.digital b{font-size:28px;color:#26346e;direction:ltr;display:block} .digital small{font-size:9px;color:#66729b;display:block;margin-top:3px;direction:rtl}
+.welcome h1{font-size:26px;margin:0;font-weight:900} .welcome p{font-size:10px;color:#69749b;margin:6px 0 0}
+.welcome b{color:#633dff}
+.top-actions{display:flex;flex-direction:column;gap:9px}
+.primary,.night{height:42px;border-radius:11px;border:0;font-size:10px;font-weight:800}
+.primary{color:#fff;background:linear-gradient(135deg,#5a2cff,#774dff);box-shadow:0 10px 22px rgba(89,48,255,.27)}
+.night{background:rgba(255,255,255,.85);border:1px solid #dfe4f4;color:#4d5681}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{position:relative;overflow:hidden;min-height:128px;padding:17px 18px;border-radius:17px;background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(255,255,255,.82));
+border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow);display:flex;align-items:center;gap:17px}
+.stat:after{content:"";position:absolute;width:150px;height:80px;bottom:-40px;left:25%;border-radius:50%;border:1px solid #fff6;transform:rotate(-7deg)}
+.sicon{width:68px;height:68px;border-radius:50%;flex:0 0 68px;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.35),0 12px 30px var(--glow)}
+.sicon svg{width:31px;height:31px;stroke:currentColor;fill:none;stroke-width:1.8}
+.stat.purple{--glow:#8054ff88} .stat.blue{--glow:#3188ff88} .stat.green{--glow:#2ad49a88} .stat.red{--glow:#ff617188}
+.stat.purple .sicon{background:linear-gradient(135deg,#6636ff,#9866ff)} .stat.blue .sicon{background:linear-gradient(135deg,#1670ff,#45a6ff)}
+.stat.green .sicon{background:linear-gradient(135deg,#10b87c,#42e0ae)} .stat.red .sicon{background:linear-gradient(135deg,#ed4c3f,#ff9131)}
+.stat-text{margin-right:auto;text-align:right} .stat-text label{font-size:9px;color:#fff;text-shadow:0 1px 3px #41529a;display:block;font-weight:800}
+.stat-text strong{font-size:32px;line-height:1.1;display:block;color:#fff;text-shadow:0 2px 7px #4a5897} .stat-text small{font-size:8px;color:#fff;opacity:.92}
+.stat.purple,.stat.blue,.stat.green,.stat.red{background:linear-gradient(135deg,rgba(94,85,210,.32),rgba(255,255,255,.62))}
+.content{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,.85fr);gap:14px}
+.card{background:linear-gradient(135deg,rgba(239,246,255,.90),rgba(246,242,255,.92));border:1px solid rgba(255,255,255,.82);border-radius:17px;box-shadow:var(--shadow);backdrop-filter:blur(18px);padding:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px} .title{font-size:14px;font-weight:900} .sub{font-size:8px;color:var(--muted);margin-top:3px}
+.search{display:flex;align-items:center;gap:10px;height:39px;background:#fff;border:1px solid #e0e5f3;border-radius:10px;padding:0 11px;box-shadow:inset 0 1px 4px #dce1ef55}
+.search svg{width:19px;stroke:#66729b} .search input{border:0;outline:0;width:100%;font-size:9px;color:var(--ink)}
+.filters{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:7px;margin:8px 0 10px} .field{height:35px;border:1px solid #dfe4f3;border-radius:9px;background:#fff;color:#566184;font-size:8px;padding:0 8px;outline:0}
+.tasks{display:grid;gap:6px} .task{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;min-height:75px;padding:9px 10px;background:linear-gradient(135deg,#fff4e8 0%,#fff9f2 52%,#fff0df 100%);
+border:1px solid #e2e6f3;border-radius:12px;position:relative;overflow:hidden}
+.task:after{content:"";position:absolute;right:0;top:0;bottom:0;width:4px;background:var(--task-color)}
+.task-main{padding-right:5px} .task-title{font-size:10px;font-weight:900} .task-desc{font-size:7px;color:#737d9f;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;gap:5px;align-items:center;margin-top:6px;flex-wrap:wrap} .pill{font-size:7px;padding:4px 7px;border-radius:7px;background:#edf1fb;color:#596585}
+.pill.green{background:#e3f8f0;color:#15976a} .pill.blue{background:#e6efff;color:#397be6} .pill.orange{background:#fff0de;color:#db8716} .pill.red{background:#ffe7ea;color:#df4d5e}
+.task-actions{display:flex;gap:5px;direction:ltr} .iconbtn{width:31px;height:31px;border-radius:8px;border:1px solid #dce2f2;background:#fff;color:#5b668b;display:grid;place-items:center}
+.iconbtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.empty{text-align:center;color:var(--muted);font-size:9px;padding:30px}
+.calendar{padding:15px} .calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px} .caltitle{font-size:13px;font-weight:900}
+.calnav button{width:29px;height:29px;border:1px solid #dce2f1;background:#fff;border-radius:8px;color:#4e5a81;margin-right:4px}
+.weekdays,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px} .weekday{font-size:7px;text-align:center;color:#6d7698;padding:4px 0}
+.day{height:31px;border-radius:7px;text-align:center;padding-top:7px;font-size:8px;color:#4f597b;position:relative} .day:hover{background:#eef1ff}
+.day.today{background:#6842ed;color:#fff;font-weight:900;box-shadow:0 6px 15px #6742ed55} .day.has:after{content:"";position:absolute;bottom:3px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:#21b982}
+.progress-card{margin-top:12px} .donut-wrap{display:flex;align-items:center;gap:15px} .donut{width:150px;height:150px;border-radius:50%;position:relative;flex:0 0 150px;background:conic-gradient(#ff9d1c 0 62%,#287cff 62% 86%,#8655ff 86% 100%);transform:rotate(-28deg);box-shadow:0 8px 22px #f29a2b33}
+.donut:after{content:"";position:absolute;inset:25px;background:#fff;border-radius:50%;box-shadow:inset 0 0 0 1px #eef1f8}
+.donut-center{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(28deg)} .donut-center b{font-size:25px} .donut-center span{font-size:7px;color:#687394}
+.legend{display:grid;gap:10px;flex:1} .legend-row{display:flex;align-items:center;justify-content:space-between;font-size:8px;color:#5d6788} .legend-left{display:flex;align-items:center;gap:7px} .ldot{width:9px;height:9px;border-radius:50%} .legend-row b{font-size:9px;color:#384269}
+.report{margin-top:12px} .report-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px} .report-btn{height:52px;border:1px solid #e0e5f2;border-radius:11px;background:#fff;font-size:8px;font-weight:800;color:#485477;box-shadow:0 6px 14px #4b5a9d0b}
+.report-btn strong{display:block;font-size:18px;margin-bottom:2px} .report-btn.excel strong{color:#21a36e} .report-btn.pdf strong{color:#e7473f} .report-btn.print strong{color:#287cff}
+.status-bottom{margin-top:12px} .status-grid{display:grid;grid-template-columns:160px repeat(4,1fr);align-items:center;gap:9px}
+.mini-donut{width:125px;height:125px;border-radius:50%;background:conic-gradient(#8a50ff 0 27.5%,#22bd84 27.5% 68.5%,#277cff 68.5% 89%,#ff9b19 89% 100%);position:relative}
+.mini-donut:after{content:"";position:absolute;inset:26px;border-radius:50%;background:#fff} .mini-center{position:absolute;inset:0;display:grid;place-items:center;z-index:2;font-weight:900;font-size:20px}
+.status-item{text-align:center;border-left:1px solid #dfe4f1} .status-item:last-child{border-left:0} .status-item b{font-size:24px;display:block} .status-item span{font-size:8px;color:#67718f} .status-item small{font-size:7px;color:#8a93ad}
+@media(max-width:1150px){.top{grid-template-columns:220px 1fr} .top-actions{grid-column:1/-1;flex-direction:row;justify-content:flex-start} .stats{grid-template-columns:repeat(2,1fr)} .content{grid-template-columns:1fr}}
+@media(max-width:800px){.sidebar{width:72px;padding:10px}.main{margin-right:72px;width:calc(100% - 72px);padding:10px}.logo{width:48px;height:48px}.brand,.brand-sub,.nav span,.side-label,.side-line,.author{display:none}.nav{justify-content:center;padding:11px}.top{grid-template-columns:1fr}.clockbox{justify-content:center}.top-actions{flex-direction:row}.status-grid{grid-template-columns:1fr 1fr}.mini-donut{margin:auto}}
+@media(max-width:560px){.stats{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.status-grid{grid-template-columns:1fr 1fr}.donut-wrap{flex-direction:column}.top-actions{flex-wrap:wrap}}
+@media print{body{background:#fff!important}.sidebar,.top,.stats,.calendar,.progress-card,.status-bottom,.report-actions,.quickbar{display:none!important}.main{margin:0;width:100%;padding:8mm}.card{box-shadow:none;border:0;background:#fff!important}}
+
+/* TaskFlow Professional v7 */
+html{scroll-behavior:smooth}
+body{overflow-x:hidden}
+.sidebar,.top,.stat,.card{animation:tfFade .55s ease both}
+.stat:nth-child(2){animation-delay:.06s}.stat:nth-child(3){animation-delay:.12s}.stat:nth-child(4){animation-delay:.18s}
+@keyframes tfFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.nav svg{transition:transform .25s ease,filter .25s ease}
+.nav:hover svg{transform:scale(1.12);filter:drop-shadow(0 4px 8px rgba(123,110,255,.45))}
+.task{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.task:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(45,65,145,.11);border-color:#cbd5ef}
+.iconbtn{transition:.18s}
+.iconbtn:hover{transform:scale(1.06);background:#f1f3ff;color:#5d42dc}
+.search:focus-within{border-color:#8b70ff;box-shadow:0 0 0 4px rgba(107,70,255,.08)}
+.field:focus{border-color:#8b70ff;box-shadow:0 0 0 3px rgba(107,70,255,.07)}
+.primary,.night,.report-btn,.calnav button{transition:transform .18s,box-shadow .18s}
+.primary:hover,.report-btn:hover,.calnav button:hover{transform:translateY(-2px)}
+.secondary{border:1px solid #dfe4f2;background:#fff;color:#596585;border-radius:9px;padding:8px 11px;font-size:8px;cursor:pointer}
+.quickbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.quick-chip{border:1px solid #dfe4f2;background:#fff;border-radius:999px;padding:6px 9px;font-size:7px;color:#5e6888;cursor:pointer}
+.quick-chip:hover{background:#f0edff;color:#5b3edc;border-color:#cfc5ff}
+.activity-count{font-size:8px;color:#78829e;background:#eef1fa;border-radius:999px;padding:5px 8px}
+.search-empty{padding:20px;border:1px dashed #cfd7eb;border-radius:12px;text-align:center;color:#7b85a4;font-size:8px;background:#fafbff}
+@media(max-width:800px){
+ .sidebar{transition:width .25s}
+ .main{padding-bottom:70px}
+ .top{border-radius:15px}
+ .stat{min-height:110px}
+ .report-actions{grid-template-columns:1fr 1fr 1fr}
+}
+@media(max-width:480px){
+ .report-actions{grid-template-columns:1fr}
+ .filters{grid-template-columns:1fr}
+ .status-grid{gap:6px}
+}
+
+
+/* v8 fixes */
+.hand.h,.hand.m,.hand.s{left:50%;top:50%;bottom:auto;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(0deg);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.dotc{left:50%;top:50%;transform:translate(-50%,-50%)}
+body.dark{--ink:#edf1ff;--muted:#aeb8d9;--glass:rgba(18,27,63,.88);--line:#303b69;background:radial-gradient(circle at 16% 15%,rgba(98,69,220,.35),transparent 28%),radial-gradient(circle at 82% 8%,rgba(32,145,190,.22),transparent 25%),linear-gradient(135deg,#080d23,#111a3d 52%,#0a1532);color:var(--ink)}
+body.dark .top,body.dark .stat,body.dark .card{background:rgba(18,27,63,.88);border-color:rgba(148,163,220,.14)}
+body.dark .task{background:linear-gradient(135deg,#33271f 0%,#3a2d23 52%,#2d241e 100%);border-color:#5b4637}
+body.dark .search,body.dark .field,body.dark .iconbtn,body.dark .report-btn,body.dark .secondary,body.dark .calnav button{background:#151e42;color:#dfe5ff;border-color:#303b69}
+body.dark .search input{background:transparent;color:#eef2ff}
+body.dark .pill{background:#202a50;color:#cbd5f2}
+.task:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.34),transparent 42%);pointer-events:none}
+body.dark .task:before{background:linear-gradient(120deg,rgba(255,255,255,.06),transparent 45%)}
+body.dark .day{color:#cbd5f2}
+body.dark .day.today{color:#fff;background:#6842ed}
+body.dark .donut:after,body.dark .mini-donut:after{background:#151e42}
+body.dark .mini-donut:after{box-shadow:inset 0 0 0 1px #303b69}
+body.dark .activity-count,body.dark .quick-chip{background:#202a50;color:#cbd5f2;border-color:#303b69}
+.archive-panel{margin-top:12px}
+.archive-list{display:grid;gap:6px}
+.archive-item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:9px 11px;background:#f5f7fc;border:1px solid #e2e6f2;border-radius:11px}
+body.dark .archive-item{background:#121b39;border-color:#303b69}
+.archive-item .archive-title{font-size:9px;font-weight:800}
+.archive-item .archive-meta{font-size:7px;color:#7b85a3;margin-top:3px}
+.archive-empty{font-size:8px;color:#8a94af;text-align:center;padding:12px}
+.archive-toggle{border:1px solid #dfe4f2;background:#fff;color:#596585;border-radius:9px;padding:7px 10px;font-size:8px}
+body.dark .archive-toggle{background:#151e42;color:#dfe5ff;border-color:#303b69}
+
+
+/* TaskFlow v9 — lively typography */
+
+:root{
+  --font-fa:'Vazirmatn',Tahoma,sans-serif;
+  --font-num:'Nunito','Vazirmatn',Tahoma,sans-serif;
+}
+body{font-family:var(--font-fa);letter-spacing:-.01em}
+h1,.title,.caltitle,.brand,.welcome h1,.stat-text strong,.task-title,.archive-title{
+  font-family:var(--font-fa);
+  font-weight:900;
+  letter-spacing:-.035em;
+}
+.welcome h1{
+  background:linear-gradient(100deg,#182353 0%,#6541e9 48%,#287cff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.stat-text strong,.digital b,.mini-center,.status-item b{
+  font-family:var(--font-num);
+  font-weight:900;
+  letter-spacing:-.045em;
+}
+.stat-text strong{
+  text-shadow:0 3px 10px rgba(65,76,150,.18);
+  transform:translateZ(0);
+}
+.task-title{font-size:10.5px}
+.title{font-size:14.5px}
+.sub,.task-desc,.stat-text small,.pill,.weekday,.day,.field,.search input{
+  font-weight:500;
+}
+.nav span{font-weight:700;letter-spacing:-.02em}
+.primary,.night,.report-btn,.archive-toggle,.secondary,.quick-chip{font-weight:800}
+.stat-text label{font-weight:800}
+@keyframes livelyNumber{
+  0%{transform:translateY(3px);opacity:.65}
+  100%{transform:translateY(0);opacity:1}
+}
+.stat-text strong{animation:livelyNumber .55s ease both}
+.stat:nth-child(2) .stat-text strong{animation-delay:.06s}
+.stat:nth-child(3) .stat-text strong{animation-delay:.12s}
+.stat:nth-child(4) .stat-text strong{animation-delay:.18s}
+body.dark .welcome h1{
+  background:linear-gradient(100deg,#f0f3ff 0%,#b39aff 50%,#69b9ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+
+/* v10 — icy blue / soft lavender background */
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+background:linear-gradient(120deg,transparent 0 35%,rgba(255,255,255,.20) 48%,transparent 62%);
+opacity:.8}
+
+
+/* TaskFlow v11 — premium balanced palette */
+:root{
+  --tf-blue:#4b9fff;
+  --tf-ice:#eaf6ff;
+  --tf-lav:#eee9ff;
+  --tf-purple:#7654e8;
+  --tf-orange:#ff9f43;
+  --tf-red:#ef5b63;
+  --tf-green:#25b985;
+}
+body{
+  background:
+    radial-gradient(circle at 8% 8%,rgba(75,159,255,.32),transparent 26%),
+    radial-gradient(circle at 84% 10%,rgba(118,84,232,.25),transparent 27%),
+    radial-gradient(circle at 78% 88%,rgba(255,159,67,.16),transparent 22%),
+    radial-gradient(circle at 17% 84%,rgba(239,91,99,.10),transparent 21%),
+    linear-gradient(135deg,#eaf6ff 0%,#eee9ff 48%,#eaf9ff 100%);
+}
+.stat:nth-child(1){box-shadow:0 14px 35px rgba(75,159,255,.14)}
+.stat:nth-child(2){box-shadow:0 14px 35px rgba(118,84,232,.14)}
+.stat:nth-child(3){box-shadow:0 14px 35px rgba(255,159,67,.16)}
+.stat:nth-child(4){box-shadow:0 14px 35px rgba(239,91,99,.14)}
+.priority-high,.pill.high{background:#fff0e8!important;color:#e97928!important;border-color:#ffd5bd!important}
+.priority-medium,.pill.medium{background:#fff7df!important;color:#c88614!important;border-color:#f8df9b!important}
+.priority-low,.pill.low{background:#eeeaff!important;color:#6847d5!important;border-color:#d8ceff!important}
+.status-done{color:#16966b!important}
+.status-doing{color:#287cff!important}
+.status-planned{color:#7851df!important}
+.status-blocked{color:#dc4e57!important}
+.alert-orange{color:#e97826}
+.alert-red{color:#dc4e57}
+.primary{background:linear-gradient(135deg,#7654e8,#4b9fff)!important}
+.report-btn{background:linear-gradient(135deg,#ff9f43,#ef6c55)!important}
+.night{background:linear-gradient(135deg,#ef5b63,#7654e8)!important}
+.welcome h1{
+  background:linear-gradient(100deg,#315fbe 0%,#7654e8 48%,#ef7b45 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+body.dark{
+  background:
+    radial-gradient(circle at 10% 10%,rgba(75,159,255,.22),transparent 27%),
+    radial-gradient(circle at 84% 12%,rgba(118,84,232,.24),transparent 28%),
+    radial-gradient(circle at 80% 88%,rgba(255,159,67,.12),transparent 22%),
+    linear-gradient(135deg,#080f25,#171436 55%,#101b36);
+}
+body.dark .welcome h1{
+  background:linear-gradient(100deg,#8cc6ff 0%,#b39aff 48%,#ffb36b 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+
+/* v12 — comparison chart */
+.comparison-wrap{position:relative;height:225px;padding:8px 2px 0}
+.comparison-svg{width:100%;height:100%;overflow:visible}
+.comp-grid{stroke:#dfe5f3;stroke-width:1}
+body.dark .comp-grid{stroke:#303b69}
+.comp-label{font-family:Vazirmatn,Tahoma,sans-serif;font-size:10px;font-weight:700;fill:#65708f}
+body.dark .comp-label{fill:#c1c9e5}
+.comp-value{font-family:Nunito,Vazirmatn,sans-serif;font-size:12px;font-weight:900;fill:#26315b}
+body.dark .comp-value{fill:#f0f3ff}
+.comp-bar{transition:height .55s cubic-bezier(.2,.8,.2,1),y .55s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.comp-bar:hover{opacity:.82}
+
+
+/* v13 — restore previous soft orange/red accents */
+:root{
+  --tf-orange:#ff9f43;
+  --tf-red:#ef5b63;
+}
+body{
+  background:
+    radial-gradient(circle at 12% 10%,rgba(120,185,255,.34),transparent 27%),
+    radial-gradient(circle at 82% 12%,rgba(157,128,255,.30),transparent 28%),
+    radial-gradient(circle at 70% 88%,rgba(90,211,255,.20),transparent 26%),
+    radial-gradient(circle at 20% 82%,rgba(196,173,255,.18),transparent 24%),
+    linear-gradient(135deg,#eaf5ff 0%,#f0edff 46%,#e8f8ff 100%);
+}
+.stat:nth-child(3){box-shadow:0 14px 35px rgba(255,159,67,.10)}
+.stat:nth-child(4){box-shadow:0 14px 35px rgba(239,91,99,.09)}
+.priority-high,.pill.high{background:#fff4ed!important;color:#df8732!important;border-color:#f9dfcf!important}
+.priority-medium,.pill.medium{background:#fff8e9!important;color:#c99227!important;border-color:#f3e3b8!important}
+.status-blocked{color:#dc6870!important}
+.report-btn{background:linear-gradient(135deg,#ffad5a,#f08a68)!important}
+.night{background:linear-gradient(135deg,#7654e8,#6f78ee)!important}
+.welcome h1{
+  background:linear-gradient(100deg,#315fbe 0%,#7654e8 58%,#e99b63 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+body.dark{
+  background:
+    radial-gradient(circle at 10% 10%,rgba(75,159,255,.22),transparent 27%),
+    radial-gradient(circle at 84% 12%,rgba(118,84,232,.24),transparent 28%),
+    radial-gradient(circle at 80% 88%,rgba(255,159,67,.08),transparent 22%),
+    linear-gradient(135deg,#080f25,#171436 55%,#101b36);
+}
+body.dark .welcome h1{
+  background:linear-gradient(100deg,#8cc6ff 0%,#b39aff 55%,#ffc08c 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+
+/* TaskFlow v13 — notes */
+.notes-card{margin-top:14px}
+.notes-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 180px 150px;gap:8px;align-items:center}
+.note-add-btn{height:39px}
+.note-form{margin-top:10px;padding:12px;border:1px solid #dfe5f3;border-radius:13px;background:rgba(255,255,255,.7)}
+.note-form-grid{display:grid;gap:8px}
+.note-form-grid input,.note-form-grid textarea,.note-form-grid select{width:100%;border:1px solid #dfe4f3;border-radius:10px;background:#fff;color:var(--ink);padding:10px;outline:0;resize:vertical;font-size:9px}
+.note-form-grid select{resize:none}
+.note-category{display:inline-flex;align-items:center;gap:4px;font-size:7px;padding:4px 8px;border-radius:999px;background:#eeeaff;color:#6847d5;margin-top:6px}
+.note-form-grid input:focus,.note-form-grid textarea:focus{border-color:#8b70ff;box-shadow:0 0 0 3px rgba(107,70,255,.07)}
+.note-form-actions{display:flex;gap:7px;margin-top:8px}
+.note-form-actions .primary{height:36px;padding:0 16px}.note-form-actions .secondary{height:36px}
+.notes-list{display:grid;gap:7px;margin-top:10px}
+.note-item{padding:12px 13px;border:1px solid #d8e0f2;border-radius:12px;background:linear-gradient(135deg,#eef6ff,#f3efff 70%,#edf8ff);transition:.2s;box-shadow:0 6px 18px rgba(82,91,165,.06)}
+.note-item:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(45,65,145,.08)}
+.note-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.note-title{font-size:10px;font-weight:900;color:var(--ink)}
+.note-date{font-size:7px;color:#8a94af;margin-top:4px}
+.note-body{font-size:8px;line-height:1.9;color:#6b7594;margin-top:7px;white-space:pre-wrap;word-break:break-word}
+.note-actions{display:flex;gap:5px;direction:ltr}
+.note-empty{padding:22px;text-align:center;color:#8791ad;font-size:8px;border:1px dashed #cfd7eb;border-radius:12px;background:#fafbff}
+body.dark .note-form,body.dark .note-item{background:linear-gradient(135deg,#121b39,#171a3d);border-color:#303b69}
+body.dark .card{background:linear-gradient(135deg,rgba(20,31,65,.94),rgba(27,25,62,.94));border-color:rgba(148,163,220,.16)}
+body.dark .note-form-grid input,body.dark .note-form-grid textarea,body.dark .note-form-grid select{background:#151e42;color:#eef2ff;border-color:#303b69}
+body.dark .note-category{background:#24204a;color:#cfc4ff}
+body.dark .note-body,body.dark .note-date{color:#b5bfdc}
+@media(max-width:700px){.notes-toolbar{grid-template-columns:1fr}.note-add-btn{width:100%}}
+.notes-toolbar .secondary{height:39px;white-space:nowrap}
+body.dark .notes-toolbar .secondary{background:#151e42;color:#dfe5ff;border-color:#303b69}
+
+/* v14 — activity line chart + separated notes */
+.line-chart-card{margin-top:14px}
+.line-chart-wrap{height:250px;position:relative;padding:8px 4px 0}
+.line-chart-svg{width:100%;height:100%;overflow:visible}
+.line-grid{stroke:#dfe5f3;stroke-width:1}
+.line-axis{stroke:#bdc7df;stroke-width:1.2}
+.line-label{font-family:Vazirmatn,Tahoma,sans-serif;font-size:9px;font-weight:700;fill:#65708f}
+.line-value{font-family:Nunito,Vazirmatn,sans-serif;font-size:10px;font-weight:900;fill:#33406a}
+.line-path{fill:none;stroke:#f39a45;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 4px 7px rgba(243,154,69,.18))}
+.line-area{fill:url(#lineAreaGrad);opacity:.28}
+.line-point{fill:#fff;stroke:#f39a45;stroke-width:3}
+.line-legend{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:4px;font-size:8px;color:#65708f}
+.line-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f39a45;margin-left:4px}
+.notes-separate{margin-top:16px}
+body.dark .line-grid{stroke:#303b69}.dark .line-axis{stroke:#51608a}.dark .line-label{fill:#c1c9e5}.dark .line-value{fill:#eef2ff}.dark .line-legend{color:#c1c9e5}
+@media(max-width:700px){.line-chart-wrap{height:220px}}
+</style>
+
+<style id="taskflow-alert-fix">
+.alert-btn{height:42px;border-radius:11px;border:1px solid #ffd4d8;background:linear-gradient(135deg,#fff5f5,#fff);color:#d84c5a;font-size:10px;font-weight:900;position:relative}.alert-btn b{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ef4e5f;color:#fff;font-size:9px;margin-right:5px}.alert-btn.has-alert{animation:tfAlertPulse 1.8s infinite;box-shadow:0 8px 20px rgba(239,78,95,.18)}
+@keyframes tfAlertPulse{0%,100%{box-shadow:0 8px 20px rgba(239,78,95,.14)}50%{box-shadow:0 8px 28px rgba(239,78,95,.35)}}
+.alert-panel{position:fixed;right:270px;top:92px;width:min(390px,calc(100vw - 290px));background:rgba(255,255,255,.96);border:1px solid #ffdadd;border-radius:16px;box-shadow:0 20px 55px rgba(40,45,100,.22);z-index:190;backdrop-filter:blur(18px);overflow:hidden}.alert-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(135deg,#fff2f3,#fff9f9);color:#bd3e4c;font-size:11px}.alert-head button{border:0;background:transparent;font-size:18px;color:#9b4c56}.alert-row{padding:10px 13px;border-top:1px solid #f0e4e6;font-size:8px;color:#59627f;display:flex;gap:8px;align-items:flex-start}.alert-row strong{display:block;color:#313a5d;font-size:9px;margin-bottom:3px}.alert-row.overdue{border-right:4px solid #ef4e5f}.alert-row.blocked{border-right:4px solid #ff9d1c}.alert-row.today{border-right:4px solid #287cff}.alert-empty{padding:16px;text-align:center;color:#8790aa;font-size:9px}
+body.dark .alert-panel{background:rgba(18,27,63,.97);border-color:#4c3550}.dark .alert-head{background:#20203e}.dark .alert-row{border-color:#303b69}.dark .alert-row strong{color:#edf1ff}.dark .alert-btn{background:#241b31;color:#ffabb4;border-color:#58313b}
+@media(max-width:800px){.alert-panel{right:82px;top:80px;width:min(360px,calc(100vw - 100px))}}
+
+.report-notes-print{display:none}
+.report-note-row{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid #e2e6f0}
+.report-note-index{font-weight:900;color:#7654e8}.report-note-title{font-weight:900;color:#182353;font-size:11px}.report-note-meta{font-size:8px;color:#7b85a3;margin-top:3px}.report-note-body{font-size:9px;color:#4f597b;line-height:1.8;white-space:pre-wrap;margin-top:5px}.report-notes-print-head{margin-bottom:10px}.report-notes-print-list{display:grid;gap:2px}.report-notes-empty{font-size:9px;color:#8791ad;padding:10px 0}
+@media print{.report-notes-print{display:block!important;margin-top:12mm}.report-notes-print-head .title{font-size:16px}.report-notes-print-head .sub{font-size:9px}.report-notes-print .report-note-row{break-inside:avoid}}
+body.dark .report-note-title{color:#edf1ff}body.dark .report-note-meta,body.dark .report-note-body{color:#b5bfdc}
+
+/* v14.1 — notes on a separate page */
+.notes-page{display:none;flex:1;margin-right:250px;width:calc(100% - 250px);padding:18px 20px 28px;min-height:100vh}.notes-page .notes-card{margin-top:0}.app.notes-open .main{display:none}.app.notes-open .notes-page{display:block}.notes-page .notes-list{grid-template-columns:repeat(2,minmax(0,1fr))}.notes-page .note-item{min-height:150px}
+@media(max-width:800px){.notes-page{margin-right:72px;width:calc(100% - 72px);padding:10px}.notes-page .notes-list{grid-template-columns:1fr}}
+
+/* v15 — password lock */
+#lockScreen{position:fixed;inset:0;z-index:9999;display:none;place-items:center;background:radial-gradient(circle at 20% 15%,rgba(75,159,255,.30),transparent 28%),radial-gradient(circle at 80% 10%,rgba(118,84,232,.25),transparent 30%),linear-gradient(135deg,#eaf5ff 0%,#f0edff 50%,#e8f8ff 100%);padding:20px}
+#lockScreen.show{display:grid}
+.lock-card{width:min(420px,94vw);background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.92);border-radius:24px;box-shadow:0 24px 70px rgba(45,65,145,.22);backdrop-filter:blur(20px);padding:28px;text-align:center}
+.lock-logo{width:76px;height:54px;object-fit:contain;margin-bottom:8px}
+.lock-title{font-size:22px;font-weight:900;color:#182353;margin-bottom:6px}
+.lock-sub{font-size:9px;color:#6d7698;line-height:1.8;margin-bottom:18px}
+.lock-input{width:100%;height:44px;border:1px solid #dfe5f5;border-radius:11px;background:#fff;padding:0 12px;outline:0;font-size:12px;color:#182353;margin-bottom:9px}
+.lock-input:focus{border-color:#8b70ff;box-shadow:0 0 0 4px rgba(107,70,255,.08)}
+.lock-btn{width:100%;height:44px;border:0;border-radius:11px;background:linear-gradient(135deg,#7654e8,#4b9fff);color:#fff;font-size:11px;font-weight:900;margin-top:7px;cursor:pointer}
+.lock-error{min-height:18px;color:#d84c5a;font-size:8px;margin-top:8px}
+.lock-hint{font-size:8px;color:#8a94af;margin-top:8px}
+body.dark #lockScreen{background:radial-gradient(circle at 16% 15%,rgba(98,69,220,.35),transparent 28%),radial-gradient(circle at 82% 8%,rgba(32,145,190,.22),transparent 25%),linear-gradient(135deg,#080d23,#111a3d 52%,#0a1532)}
+body.dark .lock-card{background:rgba(18,27,63,.94);border-color:rgba(148,163,220,.14)}
+body.dark .lock-title{color:#edf1ff}
+body.dark .lock-sub,body.dark .lock-hint{color:#aeb8d9}
+body.dark .lock-input{background:#151e42;color:#eef2ff;border-color:#303b69}
+</style>
+
+<style id="modern-ui-overrides">
+/* Modern glassmorphism / premium dark UI refresh */
+:root{
+  --tf-bg:#070b17;
+  --tf-surface:rgba(17,24,39,.72);
+  --tf-surface-2:rgba(25,32,52,.78);
+  --tf-border:rgba(148,163,184,.13);
+  --tf-text:#eef2ff;
+  --tf-muted:#94a3b8;
+  --tf-accent:#8b5cf6;
+  --tf-accent-2:#22d3ee;
+  --tf-radius:20px;
+}
+body{
+  background:
+    radial-gradient(circle at 10% 8%,rgba(105,170,255,.18),transparent 30%),
+    radial-gradient(circle at 88% 12%,rgba(139,92,246,.12),transparent 28%),
+    radial-gradient(circle at 78% 88%,rgba(34,211,238,.10),transparent 25%),
+    linear-gradient(135deg,#e7edf8 0%,#e8e6f3 48%,#e5f0f4 100%)!important;
+  color:#182353;
+  min-height:100vh;
+  background-attachment:fixed;
+}
+.sidebar{
+  background:linear-gradient(180deg,rgba(12,16,31,.94),rgba(8,11,23,.98))!important;
+  border-left:1px solid var(--tf-border);
+  box-shadow:0 18px 50px rgba(0,0,0,.28);
+}
+.sidebar .logo{
+  letter-spacing:-.5px;
+}
+.sidebar .nav-item{
+  border-radius:14px!important;
+  margin:5px 10px!important;
+  transition:.22s ease!important;
+}
+.sidebar .nav-item:hover{
+  background:rgba(139,92,246,.10)!important;
+  transform:translateX(-3px);
+}
+.sidebar .nav-item.active{
+  background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(34,211,238,.08))!important;
+  box-shadow:inset 0 0 0 1px rgba(139,92,246,.16);
+}
+.topbar,.card,.stat-card,.task-card,.calendar,.report-card,.status-card,
+.progress-card,.chart-card,.filter-bar,.search-box{
+  background:var(--tf-surface)!important;
+  border:1px solid var(--tf-border)!important;
+  border-radius:var(--tf-radius)!important;
+  box-shadow:0 12px 40px rgba(0,0,0,.16)!important;
+  backdrop-filter:blur(18px);
+}
+.topbar{
+  padding:18px 22px!important;
+}
+.stat-card{
+  position:relative;
+  overflow:hidden;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.stat-card:before{
+  content:"";
+  position:absolute;inset:-40% auto auto -10%;
+  width:160px;height:160px;border-radius:50%;
+  background:rgba(139,92,246,.10);filter:blur(2px);
+}
+.stat-card:hover{
+  transform:translateY(-5px);
+  border-color:rgba(139,92,246,.28)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.25)!important;
+}
+.stat-card .icon{
+  border-radius:15px!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+}
+input,select,button,.search-input{
+  border-radius:13px!important;
+}
+input,select,.search-input{
+  background:rgba(2,6,23,.38)!important;
+  border:1px solid rgba(148,163,184,.14)!important;
+  color:var(--tf-text)!important;
+}
+input:focus,select:focus,.search-input:focus{
+  outline:none!important;
+  border-color:rgba(139,92,246,.55)!important;
+  box-shadow:0 0 0 4px rgba(139,92,246,.09)!important;
+}
+button,.btn{
+  transition:.2s ease!important;
+}
+button:hover,.btn:hover{
+  transform:translateY(-2px);
+}
+.task-card{
+  margin-bottom:12px!important;
+  transition:.22s ease!important;
+}
+.task-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(34,211,238,.20)!important;
+}
+.badge,.tag,.status{
+  border-radius:999px!important;
+}
+.progress-ring{
+  filter:drop-shadow(0 8px 18px rgba(139,92,246,.18));
+}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{
+  background:rgba(148,163,184,.20);
+  border-radius:999px;
+}
+::-webkit-scrollbar-thumb:hover{background:rgba(148,163,184,.34)}
+@media(max-width:900px){
+  .sidebar{box-shadow:none!important}
+  .topbar{border-radius:16px!important}
+}
+</style>
+
+
+/* TaskFlow Light Theme — background refresh only */
+<style id="light-theme-refresh">
+:root{
+  --tf-bg:#e8edf7;
+  --tf-surface:rgba(255,255,255,.68);
+  --tf-surface-2:rgba(255,255,255,.78);
+  --tf-border:rgba(110,130,180,.16);
+  --tf-text:#182353;
+  --tf-muted:#69749b;
+}
+.sidebar{
+  background:radial-gradient(circle at 50% 16%,rgba(112,86,255,.28),transparent 30%),linear-gradient(180deg,#071033,#101b4d 55%,#17246a)!important;
+}
+.topbar,.card,.stat-card,.task-card,.calendar,.report-card,.status-card,.progress-card,.chart-card,.filter-bar,.search-box{
+  background:rgba(255,255,255,.68)!important;
+  border-color:rgba(110,130,180,.16)!important;
+  box-shadow:0 12px 40px rgba(45,65,145,.10)!important;
+}
+input,select,.search-input{
+  background:rgba(242,245,251,.84)!important;
+  color:#182353!important;
+  border-color:#dfe5f5!important;
+}
+input::placeholder,.search-input::placeholder{color:#8a94af!important}
+</style>
+
+<style id="motivational-quote-style">
+.motivational-quote{
+  margin:0 0 18px;
+  padding:14px 22px;
+  text-align:center;
+  font-size:18px;
+  font-weight:700;
+  letter-spacing:.2px;
+  color:#33406f;
+  background:rgba(255,255,255,.48);
+  border:1px solid rgba(110,130,180,.14);
+  border-radius:16px;
+  box-shadow:0 8px 24px rgba(45,65,145,.07);
+}
+</style>
+
+<style id="professional-layout-refresh">
+:root{
+  --tf-bg:#dfe6f2;
+  --tf-surface:rgba(247,249,253,.82);
+  --tf-surface-2:rgba(239,243,250,.9);
+  --tf-border:rgba(64,82,125,.14);
+  --tf-text:#17213f;
+  --tf-muted:#68738f;
+}
+body{
+  background:
+    radial-gradient(circle at 8% 5%,rgba(93,126,185,.16),transparent 28%),
+    radial-gradient(circle at 92% 8%,rgba(112,91,180,.12),transparent 27%),
+    radial-gradient(circle at 75% 92%,rgba(55,150,175,.08),transparent 24%),
+    linear-gradient(135deg,#e1e7f1 0%,#e8e9f1 50%,#dfeaf0 100%)!important;
+  color:var(--tf-text);
+}
+.main{
+  max-width:1500px;
+  margin:0 auto;
+  padding:24px 28px 44px!important;
+}
+/* Executive-style header */
+.top{
+  display:grid!important;
+  grid-template-columns:auto minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:22px!important;
+  padding:22px 24px!important;
+  margin-bottom:18px!important;
+  background:linear-gradient(135deg,rgba(248,250,254,.94),rgba(232,237,247,.86))!important;
+  border:1px solid rgba(69,88,132,.14)!important;
+  border-radius:24px!important;
+  box-shadow:0 18px 55px rgba(40,57,98,.13)!important;
+}
+.welcome h1{font-size:25px!important;letter-spacing:-.5px!important;margin-bottom:7px!important}
+.welcome p{font-size:12px!important;color:#65708d!important}
+.clockbox{background:rgba(255,255,255,.56)!important;border:1px solid rgba(70,90,135,.11)!important;border-radius:18px!important;padding:10px 14px!important}
+.top-actions{display:flex!important;gap:8px!important;flex-wrap:wrap!important;justify-content:flex-end!important}
+.top-actions button{min-height:42px!important;padding:0 15px!important}
+.motivational-quote{
+  margin-bottom:14px!important;
+  padding:10px 18px!important;
+  font-size:13px!important;
+  font-weight:650!important;
+  color:#526080!important;
+  background:rgba(244,247,252,.58)!important;
+  border:1px solid rgba(74,94,137,.10)!important;
+  box-shadow:none!important;
+}
+/* KPI strip */
+.stats{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:14px!important;
+  margin-bottom:18px!important;
+}
+.stat{
+  min-height:108px!important;
+  background:rgba(247,249,253,.86)!important;
+  border:1px solid rgba(70,88,128,.12)!important;
+  border-radius:18px!important;
+  box-shadow:0 10px 32px rgba(40,57,98,.09)!important;
+}
+.stat-text strong{font-size:27px!important}
+/* Main work area */
+.content{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.55fr) minmax(330px,.75fr)!important;
+  gap:18px!important;
+  align-items:start!important;
+}
+#activities{min-height:620px}
+.content>div{display:grid!important;gap:18px!important;align-content:start!important}
+.card{
+  background:rgba(247,249,253,.82)!important;
+  border:1px solid rgba(70,88,128,.13)!important;
+  box-shadow:0 12px 38px rgba(40,57,98,.09)!important;
+}
+.card-head{padding-bottom:14px!important;margin-bottom:14px!important;border-bottom:1px solid rgba(70,88,128,.08)!important}
+.title{font-size:14px!important;font-weight:800!important;color:#202c4b!important}
+.sub{font-size:9px!important;color:#77829c!important;margin-top:4px!important}
+.search{background:rgba(235,239,247,.72)!important;border:1px solid rgba(70,88,128,.10)!important;border-radius:12px!important}
+.filters{gap:8px!important}
+.quickbar{padding:10px 0!important}
+.task-card{background:rgba(255,255,255,.62)!important;border:1px solid rgba(70,88,128,.11)!important}
+/* Analytics zone */
+.status-bottom,.line-chart-card{margin-top:18px!important}
+.status-bottom{
+  display:block!important;
+}
+.line-chart-card{
+  background:rgba(247,249,253,.86)!important;
+}
+.status-grid{
+  grid-template-columns:1.2fr repeat(4,1fr)!important;
+  gap:12px!important;
+}
+.report{
+  background:linear-gradient(135deg,rgba(242,245,251,.94),rgba(232,237,247,.82))!important;
+}
+.report-actions{gap:10px!important}
+.report-btn{min-height:58px!important;border-radius:14px!important}
+/* Consistent controls */
+input,select,.search-input{background:rgba(238,242,249,.9)!important;color:#1c2746!important}
+button{font-weight:700!important}
+@media(max-width:1100px){
+  .content{grid-template-columns:1fr!important}
+  .content>div{grid-template-columns:1fr 1fr!important}
+}
+@media(max-width:760px){
+  .main{padding:14px 12px 28px!important}
+  .top{grid-template-columns:1fr!important;text-align:center!important}
+  .top-actions{justify-content:center!important}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .content>div{grid-template-columns:1fr!important}
+  .status-grid{grid-template-columns:1fr 1fr!important}
+}
+</style>
+
+
+<style id="taskflow-v15-redesign">
+:root{
+  --pro-bg:#d8dee8;
+  --pro-panel:#eef2f7;
+  --pro-panel-2:#f7f9fc;
+  --pro-ink:#182235;
+  --pro-muted:#6f7b91;
+  --pro-line:#cbd4e2;
+  --pro-teal:#149b9a;
+  --pro-blue:#4169e1;
+  --pro-indigo:#6a4fe0;
+  --pro-amber:#e4a12b;
+  --pro-coral:#e96a5d;
+  --pro-green:#21a577;
+}
+body{
+  background:
+    radial-gradient(circle at 9% 4%,rgba(65,105,225,.17),transparent 24%),
+    radial-gradient(circle at 92% 12%,rgba(20,155,154,.13),transparent 23%),
+    radial-gradient(circle at 80% 88%,rgba(233,106,93,.10),transparent 20%),
+    linear-gradient(135deg,#d6dce6 0%,#e5e8ee 46%,#dce5ea 100%)!important;
+  color:var(--pro-ink)!important;
+}
+body:before{background:linear-gradient(120deg,transparent 0 33%,rgba(255,255,255,.14) 50%,transparent 67%)!important;opacity:.7!important}
+.sidebar{
+  width:258px!important;
+  background:linear-gradient(180deg,#0f1831 0%,#18294a 48%,#173e4b 100%)!important;
+  box-shadow:-18px 0 55px rgba(13,24,49,.24)!important;
+}
+.main{margin-right:258px!important;width:calc(100% - 258px)!important;max-width:none!important;padding:22px 26px 42px!important}
+.logo-box{height:190px!important}
+.nav{border:1px solid transparent!important;color:#dbe5f5!important}
+.nav:hover{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.08)!important}
+.nav.active{background:linear-gradient(135deg,#159b9a,#4169e1)!important;box-shadow:0 12px 30px rgba(20,155,154,.24)!important}
+.side-label{color:#8ca1c1!important}
+.side-line{background:rgba(255,255,255,.09)!important}
+.author{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.09)!important}
+.motivational-quote{
+  margin:0 0 13px!important;
+  padding:11px 18px!important;
+  border-radius:13px!important;
+  background:rgba(241,245,250,.76)!important;
+  border:1px solid rgba(69,84,111,.12)!important;
+  color:#536078!important;
+  box-shadow:0 8px 25px rgba(33,45,70,.06)!important;
+  text-align:center!important;
+  font-size:12px!important;
+  letter-spacing:.02em!important;
+}
+.top{
+  grid-template-columns:250px minmax(0,1fr) auto!important;
+  padding:19px 21px!important;
+  gap:20px!important;
+  border-radius:20px!important;
+  background:linear-gradient(135deg,rgba(242,246,251,.94),rgba(221,229,239,.91))!important;
+  border:1px solid rgba(75,92,119,.14)!important;
+  box-shadow:0 16px 42px rgba(36,51,80,.12)!important;
+}
+.clockbox{background:rgba(255,255,255,.44)!important;border-color:rgba(68,87,117,.10)!important}
+.analog{background:radial-gradient(circle,#10203d 0 64%,#315ad7 65% 68%,#8ad6d3 69% 72%,#5a43cf 73% 100%)!important;box-shadow:0 0 22px rgba(65,105,225,.35),inset 0 0 10px #fff5!important}
+.digital b{color:#22304d!important}.digital small{color:#718099!important}
+.welcome h1{font-size:28px!important;background:linear-gradient(100deg,#203555 0%,#4169e1 45%,#149b9a 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.welcome p{color:#66738d!important}
+.primary{background:linear-gradient(135deg,#4169e1,#6a4fe0)!important;box-shadow:0 10px 22px rgba(65,105,225,.23)!important}
+.night{background:linear-gradient(135deg,#149b9a,#3e7bce)!important;color:#fff!important;border:0!important}
+.alert-btn{background:linear-gradient(135deg,#fff4f1,#fff)!important;border-color:#f1c4bc!important}
+.stats{gap:13px!important;margin-bottom:16px!important}
+.stat{
+  min-height:116px!important;
+  border-radius:17px!important;
+  background:var(--pro-panel-2)!important;
+  border:1px solid rgba(68,84,110,.12)!important;
+  box-shadow:0 11px 30px rgba(38,52,78,.09)!important;
+}
+.stat:nth-child(1){background:linear-gradient(135deg,#eef2ff,#f8faff)!important;box-shadow:0 12px 30px rgba(65,105,225,.12)!important}
+.stat:nth-child(2){background:linear-gradient(135deg,#e8f7f7,#f8fbfc)!important;box-shadow:0 12px 30px rgba(20,155,154,.12)!important}
+.stat:nth-child(3){background:linear-gradient(135deg,#fff6df,#fffaf2)!important;box-shadow:0 12px 30px rgba(228,161,43,.13)!important}
+.stat:nth-child(4){background:linear-gradient(135deg,#fff0ee,#fff8f7)!important;box-shadow:0 12px 30px rgba(233,106,93,.12)!important}
+.sicon{box-shadow:0 0 0 6px rgba(255,255,255,.46),0 10px 25px var(--glow)!important}
+.stat.purple .sicon{background:linear-gradient(135deg,#4169e1,#6a4fe0)!important}
+.stat.blue .sicon{background:linear-gradient(135deg,#148b9b,#4169e1)!important}
+.stat.green .sicon{background:linear-gradient(135deg,#159b8a,#21a577)!important}
+.stat.red .sicon{background:linear-gradient(135deg,#e96a5d,#e4a12b)!important}
+.stat-text label{color:#53617a!important;text-shadow:none!important}
+.stat-text strong{color:#1c2942!important;text-shadow:none!important;font-size:29px!important}
+.stat-text small{color:#8792a6!important}
+.content{grid-template-columns:minmax(0,1.62fr) minmax(330px,.78fr)!important;gap:17px!important}
+.card{
+  background:linear-gradient(135deg,rgba(246,249,252,.96),rgba(231,236,243,.94))!important;
+  border:1px solid rgba(72,89,116,.13)!important;
+  border-radius:18px!important;
+  box-shadow:0 13px 34px rgba(39,53,79,.09)!important;
+}
+.card-head{border-bottom:1px solid rgba(77,94,120,.10)!important}
+.title{color:#1e2b44!important}
+.sub{color:#78859b!important}
+.search{background:rgba(255,255,255,.74)!important;border-color:#cfd7e3!important}
+.field{background:rgba(255,255,255,.78)!important;border-color:#cfd7e3!important;color:#506078!important}
+.quick-chip{background:rgba(255,255,255,.74)!important;border-color:#d0d8e3!important}
+.quick-chip:hover{background:#e7f5f5!important;color:#147f80!important;border-color:#b6deda!important}
+.task{
+  background:linear-gradient(135deg,#f9fbfd 0%,#f1f5f8 60%,#edf3f1 100%)!important;
+  border:1px solid #d6dde7!important;
+  box-shadow:0 5px 16px rgba(45,58,82,.05)!important;
+}
+.task:hover{box-shadow:0 12px 26px rgba(35,53,78,.11)!important;border-color:#c4cfdd!important}
+.task-desc{color:#778399!important}
+.pill{background:#e8edf4!important;color:#58667d!important}
+.pill.green{background:#def4eb!important;color:#168462!important}
+.pill.blue{background:#e2ebff!important;color:#4169c9!important}
+.pill.orange{background:#fff0cf!important;color:#b67916!important}
+.pill.red{background:#ffe4df!important;color:#ca5e50!important}
+.iconbtn{background:#fff!important;border-color:#d2dbe6!important;color:#5a687e!important}
+.calendar,.progress-card,.report,.status-bottom,.line-chart-card,.notes-card{border-radius:18px!important}
+.day:hover{background:#e5eff4!important}.day.today{background:#4169e1!important;box-shadow:0 7px 16px rgba(65,105,225,.24)!important}
+.donut{background:conic-gradient(#21a577 0 62%,#4169e1 62% 86%,#6a4fe0 86% 100%)!important;box-shadow:0 8px 22px rgba(65,105,225,.18)!important}
+.report{background:linear-gradient(135deg,#edf2f7,#e4e9f0)!important}
+.report-btn{background:linear-gradient(135deg,#e8eef6,#f9fbfd)!important;color:#4f5e77!important;border-color:#d2dae6!important}
+.report-btn strong{filter:saturate(.9)}
+.status-item{border-left-color:#d2dae6!important}.status-item span{color:#627089!important}.status-item small{color:#8994a8!important}
+.mini-donut{background:conic-gradient(#6a4fe0 0 27.5%,#21a577 27.5% 68.5%,#4169e1 68.5% 89%,#e96a5d 89% 100%)!important}
+.line-grid{stroke:#d5dde8!important}.line-axis{stroke:#b8c4d5!important}.line-label{fill:#6d7b91!important}.line-value{fill:#33425e!important}.line-path{stroke:#149b9a!important;filter:drop-shadow(0 4px 7px rgba(20,155,154,.18))!important}.line-point{stroke:#149b9a!important}.line-legend i{background:#149b9a!important}
+.notes-card .note-item{background:linear-gradient(135deg,#edf7f7,#eff3fb 72%,#f7f3ee)!important;border-color:#d3dde6!important}
+.note-category{background:#e7e9ff!important;color:#5b4bc2!important}
+.archive-item{background:#f0f3f7!important;border-color:#d6dde7!important}
+.activity-count{background:#e7edf4!important;color:#5d6b82!important}
+/* dark mode gets a new graphite-teal-indigo identity */
+body.dark{
+  background:
+    radial-gradient(circle at 12% 10%,rgba(65,105,225,.20),transparent 26%),
+    radial-gradient(circle at 84% 8%,rgba(20,155,154,.16),transparent 23%),
+    radial-gradient(circle at 78% 90%,rgba(233,106,93,.08),transparent 19%),
+    linear-gradient(135deg,#09111d,#111c2c 52%,#10242a)!important;
+  color:#edf2f7!important;
+}
+body.dark .top{background:linear-gradient(135deg,rgba(20,30,47,.96),rgba(24,38,56,.95))!important;border-color:rgba(145,164,192,.12)!important}
+body.dark .motivational-quote{background:rgba(19,29,44,.78)!important;color:#aab6c9!important;border-color:rgba(139,157,184,.12)!important}
+body.dark .welcome p{color:#9eabc0!important}.dark .welcome h1{color:transparent!important}
+body.dark .stat,body.dark .card{background:linear-gradient(135deg,rgba(21,31,47,.96),rgba(27,40,55,.95))!important;border-color:rgba(140,159,188,.13)!important;box-shadow:0 14px 36px rgba(0,0,0,.18)!important}
+body.dark .stat:nth-child(1){background:linear-gradient(135deg,#172344,#1b2d4b)!important}
+body.dark .stat:nth-child(2){background:linear-gradient(135deg,#12383a,#173b43)!important}
+body.dark .stat:nth-child(3){background:linear-gradient(135deg,#3a311d,#413522)!important}
+body.dark .stat:nth-child(4){background:linear-gradient(135deg,#3d2527,#42272a)!important}
+body.dark .stat-text label,body.dark .stat-text small{color:#b8c3d3!important}.dark .stat-text strong{color:#f1f5f9!important}
+body.dark .search,body.dark .field,body.dark .iconbtn,body.dark .secondary,body.dark .quick-chip{background:#162236!important;color:#dce5ef!important;border-color:#34465f!important}
+body.dark .task{background:linear-gradient(135deg,#182535,#1b2d38)!important;border-color:#34475a!important}
+body.dark .task-desc,body.dark .sub{color:#9eabbe!important}
+body.dark .pill{background:#223047!important;color:#cbd6e4!important}
+body.dark .pill.green{background:#163e39!important;color:#78d4b0!important}.dark .pill.blue{background:#1f3153!important;color:#9fbaff!important}.dark .pill.orange{background:#46391f!important;color:#e0b261!important}.dark .pill.red{background:#47282b!important;color:#ef9d94!important}
+body.dark .report{background:linear-gradient(135deg,#192635,#1b2e3d)!important}
+body.dark .report-btn{background:#172334!important;color:#d5deea!important;border-color:#33465e!important}
+body.dark .archive-item{background:#162233!important;border-color:#34475a!important}
+body.dark .activity-count{background:#223047!important;color:#c5d2e1!important}
+body.dark .notes-card .note-item{background:linear-gradient(135deg,#162737,#1b253d 72%,#2a2620)!important;border-color:#34485c!important}
+body.dark .note-body,body.dark .note-date{color:#aeb9c8!important}
+body.dark .line-grid{stroke:#304158!important}.dark .line-axis{stroke:#465a73!important}.dark .line-label{fill:#aeb9c8!important}.dark .line-value{fill:#e3eaf2!important}
+@media(max-width:1150px){.sidebar{width:240px!important}.main{margin-right:240px!important;width:calc(100% - 240px)!important}.top{grid-template-columns:220px 1fr!important}.content{grid-template-columns:1fr!important}}
+@media(max-width:800px){.sidebar{width:72px!important}.main{margin-right:72px!important;width:calc(100% - 72px)!important;padding:12px!important}.logo-box{height:120px!important}.stats{grid-template-columns:repeat(2,1fr)!important}.top{grid-template-columns:1fr!important}.motivational-quote{font-size:11px!important}.content>div{grid-template-columns:1fr!important}}
+@media(max-width:560px){.stats{grid-template-columns:1fr!important}.welcome h1{font-size:23px!important}}
+</style>
+
+
+<style id="taskflow-v20-premium">
+:root{
+ --v2-bg:#c7ced9;--v2-panel:#eef1f5;--v2-panel2:#f7f8fa;--v2-ink:#18202f;--v2-muted:#697487;
+ --v2-navy:#111b33;--v2-indigo:#5367e8;--v2-teal:#12a6a0;--v2-coral:#ef705e;--v2-gold:#d6a44d;
+}
+*{box-sizing:border-box}
+body{font-family:Vazirmatn,system-ui,sans-serif!important;letter-spacing:.01em}
+body:before{pointer-events:none}
+.sidebar{width:272px!important;background:linear-gradient(180deg,#0b1224 0%,#111d39 48%,#123d46 100%)!important;overflow:auto}
+.main{margin-right:272px!important;width:calc(100% - 272px)!important;padding:18px 28px 48px!important}
+.nav{margin:5px 0!important;border-radius:13px!important;padding:12px 14px!important;transition:transform .18s ease,background .18s ease,box-shadow .18s ease!important}
+.nav:hover{transform:translateX(-3px)!important}.nav.active{box-shadow:0 10px 26px rgba(18,166,160,.22)!important}
+.side-label{font-size:9px!important;letter-spacing:.08em!important;margin:18px 8px 7px!important}
+.author{border-radius:18px!important;margin-top:14px!important}
+.motivational-quote{max-width:980px;margin:0 auto 12px!important;background:linear-gradient(110deg,rgba(246,248,251,.94),rgba(225,231,239,.9))!important;color:#49566b!important;border:1px solid rgba(61,75,98,.12)!important;box-shadow:0 8px 26px rgba(29,40,59,.08)!important;font-weight:600!important}
+.top{position:relative;grid-template-columns:240px minmax(0,1fr) auto!important;min-height:146px!important;background:linear-gradient(135deg,#eef2f6 0%,#d9e0e9 100%)!important;border:1px solid rgba(45,58,80,.14)!important;box-shadow:0 20px 48px rgba(29,41,61,.12)!important;overflow:hidden!important}
+.top:after{content:"";position:absolute;inset:auto -15% -55% 35%;height:150px;background:radial-gradient(circle,rgba(18,166,160,.16),transparent 65%);pointer-events:none}
+.welcome{position:relative;z-index:1}.welcome h1{font-size:30px!important;font-weight:900!important}.welcome p{font-size:12px!important}
+.top-actions{position:relative;z-index:2;gap:8px!important}.top-actions button{border-radius:12px!important;padding:11px 14px!important;font-weight:800!important;transition:transform .18s ease,box-shadow .18s ease!important}.top-actions button:hover{transform:translateY(-2px)!important}
+.command-center{display:grid;grid-template-columns:1.45fr .85fr .85fr;gap:14px;margin:14px 0}
+.command-card{border:1px solid rgba(59,73,97,.13);border-radius:18px;background:linear-gradient(135deg,rgba(248,250,252,.96),rgba(228,233,240,.92));box-shadow:0 14px 34px rgba(38,50,73,.08);padding:16px 18px;min-height:118px}
+.command-card.hero{background:linear-gradient(135deg,#16233f 0%,#25436b 52%,#159e9a 100%);color:#fff;position:relative;overflow:hidden}.command-card.hero:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-60px;bottom:-90px;background:rgba(255,255,255,.10)}
+.command-label{font-size:10px;color:#78859a;font-weight:800}.hero .command-label{color:#c7d6eb}.command-title{font-size:18px;font-weight:900;margin-top:4px}.command-meta{font-size:10px;margin-top:8px;color:#68758b}.hero .command-meta{color:#d8e3f2}.command-value{font-size:28px;font-weight:900;line-height:1}.mini-meter{height:7px;background:#dbe2eb;border-radius:8px;overflow:hidden;margin-top:11px}.mini-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#12a6a0,#5367e8);border-radius:inherit;transition:width .35s ease}.hero .mini-meter{background:rgba(255,255,255,.16)}.hero .mini-meter i{background:linear-gradient(90deg,#7ce6dc,#fff)}
+.stats{gap:14px!important;margin:0 0 14px!important}.stat{min-height:118px!important;border-radius:18px!important;position:relative;overflow:hidden!important;transition:transform .18s ease,box-shadow .18s ease!important}.stat:hover{transform:translateY(-4px)!important;box-shadow:0 18px 35px rgba(34,47,69,.14)!important}.stat:nth-child(1){background:linear-gradient(135deg,#ebeeff,#f8f9fc)!important}.stat:nth-child(2){background:linear-gradient(135deg,#e4f7f6,#f8fbfb)!important}.stat:nth-child(3){background:linear-gradient(135deg,#fff3db,#fffaf2)!important}.stat:nth-child(4){background:linear-gradient(135deg,#ffeae6,#fff8f6)!important}
+.content{grid-template-columns:minmax(0,1.7fr) minmax(320px,.75fr)!important;gap:18px!important}.card{border-radius:20px!important;box-shadow:0 15px 36px rgba(37,49,71,.08)!important;transition:box-shadow .2s ease,transform .2s ease!important}.card:hover{box-shadow:0 18px 42px rgba(37,49,71,.12)!important}
+.card-head{padding-bottom:13px!important}.title{font-size:14px!important;font-weight:900!important}.sub{font-size:9px!important}.search,.field,.quick-chip{border-radius:11px!important}.field:focus,input:focus,select:focus{outline:none!important;border-color:#7c8eea!important;box-shadow:0 0 0 3px rgba(83,103,232,.12)!important}
+.task{border-radius:15px!important;padding:13px!important;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease!important}.task:hover{transform:translateX(-3px)!important}.pill{border-radius:999px!important}
+.primary{background:linear-gradient(135deg,#5367e8,#6e54d9)!important}.night{background:linear-gradient(135deg,#12a6a0,#1e8fbe)!important}
+.today-focus{margin-top:12px;border-radius:18px;background:linear-gradient(135deg,#f4f6f9,#e5eaf0);border:1px solid rgba(55,70,92,.13);padding:14px 16px}.today-focus-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.today-focus-title{font-size:13px;font-weight:900;color:#202b3e}.today-focus-sub{font-size:9px;color:#7b8799}.today-focus-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:11px}.focus-item{background:rgba(255,255,255,.72);border:1px solid #d5dce5;border-radius:12px;padding:10px}.focus-item b{display:block;font-size:10px;color:#27344a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.focus-item span{display:block;font-size:8px;color:#7d8898;margin-top:4px}.focus-empty{font-size:9px;color:#8a95a5;padding:5px}
+@media(max-width:1150px){.sidebar{width:245px!important}.main{margin-right:245px!important;width:calc(100% - 245px)!important}.command-center{grid-template-columns:1fr 1fr}.command-card.hero{grid-column:1/-1}.today-focus-list{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.sidebar{width:72px!important}.main{margin-right:72px!important;width:calc(100% - 72px)!important;padding:12px!important}.command-center{grid-template-columns:1fr}.command-card.hero{grid-column:auto}.today-focus-list{grid-template-columns:1fr}.top-actions{flex-wrap:wrap}.top-actions button{flex:1}.motivational-quote{font-size:10px!important}.content{grid-template-columns:1fr!important}}
+body.dark .command-card,body.dark .today-focus{background:linear-gradient(135deg,#152136,#1d2d40)!important;border-color:rgba(144,162,190,.13)!important;color:#eef3f8!important}.dark .command-label,.dark .today-focus-sub{color:#9eabbc!important}.dark .command-title,.dark .today-focus-title,.dark .focus-item b{color:#eef3f8!important}.dark .command-meta,.dark .focus-item span{color:#aeb9c8!important}.dark .focus-item{background:rgba(255,255,255,.035)!important;border-color:#314157!important}.dark .mini-meter{background:#2a394c!important}.dark .mini-meter i{background:linear-gradient(90deg,#12a6a0,#7890ff)!important}.dark .today-focus{box-shadow:0 14px 35px rgba(0,0,0,.18)!important}
+</style>
+
+</head>
+<body>
+<div id="lockScreen"><div class="lock-card">
+  <img class="lock-logo" src="data:image/png;base64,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">
+  <div class="lock-title">TaskFlow — ورود امن</div>
+  <div class="lock-sub" id="lockSub">برای دسترسی به اطلاعات، رمز عبور خود را وارد کنید.</div>
+  <input id="lockPassword" class="lock-input" type="password" placeholder="رمز عبور" autocomplete="current-password">
+  <input id="lockPassword2" class="lock-input" type="password" placeholder="تکرار رمز عبور" autocomplete="new-password" style="display:none">
+  <button id="lockBtn" class="lock-btn">ورود</button>
+  <div id="lockError" class="lock-error"></div>
+  <div class="lock-hint">اطلاعات با رمز عبور در فایل امن برنامه ذخیره می‌شوند.</div>
+</div></div>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo-box"><img class="logo" src="data:image/png;base64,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"><div class="brand">TaskFlow</div><div class="brand-sub">مدیریت هوشمند فعالیت‌ها</div></div>
+  <a class="nav active" href="#top" onclick="showDashboard()"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>داشبورد</span></a>
+  <a class="nav" href="#activities" onclick="showDashboard()"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h3"/></svg><span>فعالیت‌ها</span></a>
+  <a class="nav" href="#notes" onclick="showNotesPage();return false;"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8l-5 3V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 13h6"/></svg><span>یادداشت‌ها</span></a>
+  <a class="nav" href="#calendar" onclick="showDashboard()"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>تقویم</span></a>
+  <a class="nav" href="#reports" onclick="showDashboard()"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/><path d="M3 20h18"/></svg><span>گزارش‌ها</span></a>
+  <div class="side-label">ابزارها</div>
+  <a class="nav" href="javascript:backup()"><svg viewBox="0 0 24 24"><path d="M12 16V3m0 0L7 8m5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>پشتیبان‌گیری</span></a>
+  <a class="nav" href="javascript:restore()"><svg viewBox="0 0 24 24"><path d="M12 8V21m0 0 5-5m-5 5-5-5"/><path d="M5 11V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6"/></svg><span>بازیابی اطلاعات</span></a>
+  <a class="nav" href="javascript:toggleDark()"><svg viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><span>حالت شب</span></a>
+  <div class="side-line"></div>
+  <a class="nav" href="javascript:lockApp()"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>قفل برنامه</span></a>
+  <div class="author"><div class="crown">♛</div><small>طراحی و توسعه توسط</small><strong>حسین سعیدی‌خواه</strong><div class="heart">♥</div></div>
+</aside>
+
+<main class="main" id="top">
+<div class="motivational-quote">“If you never failed, you never tried anything new.”</div>
+<section class="top">
+  <div class="clockbox">
+    <div class="analog"><span class="hand h"></span><span class="hand m"></span><span class="hand s"></span><span class="dotc"></span></div>
+    <div class="digital"><b id="clockTime">10:45:32</b><small id="clockDate">سه‌شنبه ۸ خرداد ۱۴۰۳</small></div>
+  </div>
+  <div class="welcome"><h1>داشبورد مدیریت فعالیت‌ها</h1><p>به <b>TaskFlow</b> خوش آمدید! 🌟 روز شما پر از موفقیت و کارهای ارزشمند باشد.</p></div>
+  <div class="top-actions"><button class="primary" onclick="openModal()">فعالیت جدید ＋</button><button class="night" onclick="toggleDark()">حالت شب ◔</button><button id="alertBtn" class="alert-btn" onclick="toggleAlerts()">⚠️ هشدار <b id="alertCount">0</b></button></div>
+</section>
+
+
+<div class="command-center" id="commandCenter">
+  <div class="command-card hero">
+    <div class="command-label">مرکز فرمان امروز</div>
+    <div class="command-title">روی مهم‌ترین کارها تمرکز کن.</div>
+    <div class="command-meta" id="focusMeta">در حال آماده‌سازی وضعیت امروز...</div>
+    <div class="mini-meter"><i id="focusMeter"></i></div>
+  </div>
+  <div class="command-card">
+    <div class="command-label">نرخ تکمیل</div>
+    <div class="command-value" id="completionRate">0%</div>
+    <div class="command-meta">بر اساس کل فعالیت‌ها</div>
+  </div>
+  <div class="command-card">
+    <div class="command-label">تمرکز هفتگی</div>
+    <div class="command-value" id="weeklyFocus">0</div>
+    <div class="command-meta">فعالیت در ۷ روز اخیر</div>
+  </div>
+</div>
+<section class="today-focus">
+  <div class="today-focus-head"><div><div class="today-focus-title">Today • کارهای مهم امروز</div><div class="today-focus-sub" id="todayFocusSub">فعالیت‌های دارای زمان‌بندی یا اولویت بالا</div></div><span class="activity-count" id="todayFocusCount">0 مورد</span></div>
+  <div class="today-focus-list" id="todayFocusList"><div class="focus-empty">هنوز فعالیت مهمی برای امروز ثبت نشده است.</div></div>
+</section>
+
+<section class="stats">
+  <div class="stat purple"><div class="sicon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 9h10M7 13h6"/></svg></div><div class="stat-text"><label>کل فعالیت‌ها</label><strong id="total">29</strong><small>فعالیت</small></div></div>
+  <div class="stat blue"><div class="sicon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 8v5l3 2"/></svg></div><div class="stat-text"><label>در حال انجام</label><strong id="doing">7</strong><small>فعالیت</small></div></div>
+  <div class="stat green"><div class="sicon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m8 12 3 3 5-6"/></svg></div><div class="stat-text"><label>انجام شده</label><strong id="done">18</strong><small>فعالیت</small></div></div>
+  <div class="stat red"><div class="sicon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/></svg></div><div class="stat-text"><label>عقب‌افتاده</label><strong id="late">4</strong><small>فعالیت</small></div></div>
+</section>
+
+<div class="content">
+<section class="card" id="activities">
+  <div class="card-head"><div><div class="title">فعالیت‌های اخیر</div><div class="sub">مدیریت سریع فعالیت‌های روزانه</div></div><button class="iconbtn" onclick="clearFilters()">☷</button></div>
+  <div class="search"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></svg><input id="search" placeholder="جستجو در فعالیت‌ها..." oninput="render()"></div>
+  <div class="quickbar"><span class="activity-count" id="activityCount">0 فعالیت</span><button class="quick-chip" onclick="quickFilter('all')">همه</button><button class="quick-chip" onclick="quickFilter('today')">امروز</button><button class="quick-chip" onclick="quickFilter('high')">اولویت زیاد</button><button class="quick-chip" onclick="quickFilter('doing')">در حال انجام</button></div><div class="filters"><select class="field" id="sortFilter" onchange="render()"><option value="new">جدیدترین</option><option value="old">قدیمی‌ترین</option><option value="priority">اولویت</option></select><select class="field" id="dateFilter" onchange="render()"><option value="">انتخاب تاریخ</option></select><select class="field" id="priorityFilter" onchange="render()"><option value="">همه اولویت‌ها</option><option value="high">زیاد</option><option value="medium">متوسط</option><option value="low">کم</option></select><select class="field" id="statusFilter" onchange="render()"><option value="">همه وضعیت‌ها</option><option value="planned">برنامه‌ریزی شده</option><option value="doing">در حال انجام</option><option value="done">انجام شده</option><option value="blocked">متوقف شده</option></select></div>
+  <div class="tasks" id="taskList"></div>
+  <div style="margin-top:9px"><button class="secondary" onclick="clearFilters()">‹ مشاهده همه فعالیت‌ها</button></div>
+<div style="margin-top:9px"><button id="archiveToggle" class="archive-toggle" onclick="toggleArchive()">بایگانی فعالیت‌های انجام‌شده</button><span id="archiveCount" class="activity-count" style="margin-right:6px">0 مورد</span></div>
+<div id="archivePanel" class="archive-panel" style="display:none">
+  <div class="archive-list" id="archiveList"></div>
+</div>
+</section>
+
+<div>
+<section class="card" id="calendar">
+  <div class="calhead"><div class="caltitle">تقویم</div><div><b id="monthTitle" style="font-size:10px"></b></div><div class="calnav"><button onclick="changeMonth(-1)">‹</button><button onclick="changeMonth(1)">›</button></div></div>
+  <div class="weekdays"><div class="weekday">ش</div><div class="weekday">ی</div><div class="weekday">د</div><div class="weekday">س</div><div class="weekday">چ</div><div class="weekday">پ</div><div class="weekday">ج</div></div>
+  <div class="days" id="days"></div>
+</section>
+
+<section class="card progress-card">
+ <div class="card-head"><div><div class="title">پیشرفت کلی فعالیت‌ها</div><div class="sub">وضعیت فعالیت‌های ثبت‌شده</div></div></div>
+ <div class="donut-wrap"><div class="donut"><div class="donut-center"><b id="progressText">62%</b><span>تکمیل شده</span></div></div>
+ <div class="legend"><div class="legend-row"><span class="legend-left"><i class="ldot" style="background:#ff9d1c"></i>انجام شده</span><b id="legendDone">18</b></div>
+ <div class="legend-row"><span class="legend-left"><i class="ldot" style="background:#287cff"></i>در حال انجام</span><b id="legendDoing">7</b></div>
+ <div class="legend-row"><span class="legend-left"><i class="ldot" style="background:#8655ff"></i>برنامه‌ریزی شده</span><b id="legendPlan">8</b></div>
+ <div class="legend-row"><span class="legend-left"><i class="ldot" style="background:#ef4e5f"></i>متوقف شده</span><b id="legendBlock">4</b></div></div></div>
+</section>
+
+<section class="card report" id="reports"><div class="card-head"><div><div class="title">خروجی گزارش</div><div class="sub">گزارش فعالیت‌ها را در فرمت دلخواه دریافت کنید.</div></div></div>
+<div class="report-actions"><button class="report-btn excel" onclick="exportExcel()"><strong>▤</strong>خروجی Excel</button><button class="report-btn pdf" onclick="exportPDF()"><strong>▣</strong>خروجی PDF</button><button class="report-btn print" onclick="printReport()"><strong>▤</strong>چاپ / پرینت</button></div>
+<div style="font-size:7px;color:#78829f;text-align:center;margin-top:8px">خروجی شامل همه فعالیت‌ها با جزئیات کامل می‌باشد.</div><div id="lastUpdated" style="font-size:7px;color:#9aa3bc;text-align:center;margin-top:4px"></div></section>
+</div>
+</div>
+
+<section class="card status-bottom">
+ <div class="card-head"><div><div class="title">نمودار وضعیت فعالیت‌ها</div><div class="sub">تفکیک وضعیت با رنگ‌های اختصاصی</div></div></div>
+ <div class="status-grid"><div class="mini-donut" id="statusDonut"><div class="mini-center" id="statusTotal">0</div></div>
+ <div class="status-item"><b style="color:#ef4e5f" id="bBlocked">4</b><span>متوقف شده</span><small>13.8%</small></div>
+ <div class="status-item"><b style="color:#20b982" id="bDone">18</b><span>انجام شده</span><small>62.1%</small></div>
+ <div class="status-item"><b style="color:#287cff" id="bDoing">7</b><span>در حال انجام</span><small>24.1%</small></div>
+ <div class="status-item"><b style="color:#8a50ff" id="bPlan">0</b><span>برنامه‌ریزی شده</span><small>بر اساس داده‌ها</small></div></div>
+</section>
+
+<section class="card line-chart-card" id="activityTrend">
+ <div class="card-head"><div><div class="title">نمودار خطی فعالیت‌ها</div><div class="sub">روند ثبت فعالیت‌ها در روزهای اخیر</div></div><span class="activity-count" id="trendSummary">0 فعالیت</span></div>
+ <div class="line-chart-wrap"><svg class="line-chart-svg" viewBox="0 0 720 250" preserveAspectRatio="none" aria-label="نمودار خطی فعالیت‌ها">
+   <defs><linearGradient id="lineAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f39a45" stop-opacity=".55"/><stop offset="100%" stop-color="#f39a45" stop-opacity="0"/></linearGradient></defs>
+   <g id="lineGrid"></g><path id="lineArea" class="line-area" d=""></path><path id="linePath" class="line-path" d=""></path><g id="linePoints"></g><g id="lineLabels"></g>
+ </svg></div>
+ <div class="line-legend"><span><i></i>تعداد فعالیت‌های ثبت‌شده</span></div>
+</section>
+
+
+</main>
+<section class="notes-page" id="notes">
+<section class="card notes-card" id="notes">
+  <div class="card-head"><div><div class="title">یادداشت‌ها</div><div class="sub">یادداشت‌های شخصی خود را ثبت و با جستجوی سریع پیدا کنید.</div></div><span class="activity-count" id="notesCount">0 یادداشت</span></div>
+  <div class="notes-toolbar">
+    <div class="search"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></svg><input id="noteSearch" placeholder="جستجو در عنوان و متن یادداشت‌ها..." oninput="renderNotes()"></div>
+    <select class="field" id="noteCategoryFilter" onchange="renderNotes()"></select>
+    <button class="secondary" onclick="addNoteCategory()">＋ دسته جدید</button>
+    <button class="primary note-add-btn" onclick="openNoteForm()">یادداشت جدید ＋</button>
+  </div>
+  <div id="noteForm" class="note-form" style="display:none">
+    <input type="hidden" id="noteEditId">
+    <div class="note-form-grid"><input id="noteTitle" placeholder="عنوان یادداشت" autocomplete="off"><select id="noteCategory"></select><textarea id="noteBody" rows="4" placeholder="متن یادداشت را بنویسید..."></textarea></div>
+    <div class="note-form-actions"><button class="primary" onclick="saveNote()">ذخیره یادداشت</button><button class="secondary" onclick="closeNoteForm()">انصراف</button></div>
+  </div>
+  <div id="notesList" class="notes-list"></div>
+</section>
+</section>
+</div>
+
+<div class="modal" id="modal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#071337aa;backdrop-filter:blur(8px);z-index:100">
+<div style="width:min(550px,92%);background:#fff;border-radius:20px;padding:20px;color:#1b2550;box-shadow:0 30px 90px #06103f66">
+<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">فعالیت جدید</h3><button onclick="closeModal()" style="border:0;background:#eef1f8;border-radius:9px;width:34px;height:34px">×</button></div>
+<input type="hidden" id="editId">
+<div style="margin-top:12px"><label style="font-size:9px">عنوان</label><input id="taskTitle" style="width:100%;margin-top:5px;padding:10px;border:1px solid #dfe4f1;border-radius:9px"></div>
+<div style="margin-top:10px"><label style="font-size:9px">توضیحات</label><textarea id="taskDescription" rows="3" style="width:100%;margin-top:5px;padding:10px;border:1px solid #dfe4f1;border-radius:9px"></textarea></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="margin-top:10px"><label style="font-size:9px">وضعیت</label><select id="taskStatus" style="width:100%;margin-top:5px;padding:10px;border:1px solid #dfe4f1;border-radius:9px"><option value="planned">برنامه‌ریزی شده</option><option value="doing">در حال انجام</option><option value="done">انجام شده</option><option value="blocked">متوقف شده</option></select></div><div style="margin-top:10px"><label style="font-size:9px">اولویت</label><select id="taskPriority" style="width:100%;margin-top:5px;padding:10px;border:1px solid #dfe4f1;border-radius:9px"><option value="high">زیاد</option><option value="medium">متوسط</option><option value="low">کم</option></select></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="taskDate" type="date" style="margin-top:10px;padding:10px;border:1px solid #dfe4f1;border-radius:9px"><input id="taskTime" type="time" style="margin-top:10px;padding:10px;border:1px solid #dfe4f1;border-radius:9px"></div>
+<button onclick="saveTask()" class="primary" style="width:100%;margin-top:14px">ذخیره فعالیت</button>
+</div></div>
+<div id="toast" style="position:fixed;left:20px;bottom:20px;background:#20244d;color:#fff;padding:11px 16px;border-radius:10px;font-size:9px;opacity:0;transition:.25s;z-index:200"></div><div id="alertPanel" class="alert-panel" style="display:none"><div class="alert-head"><strong>هشدارهای فعالیت</strong><button onclick="toggleAlerts()">×</button></div><div id="alertList"></div></div>
+
+<script>
+const KEY="taskflow_reference_v6";const ARCHIVE_KEY="taskflow_archive_v8";const NOTES_KEY="taskflow_notes_v13";const NOTE_CATS_KEY="taskflow_note_categories_v13";const DEFAULT_NOTE_CATS=["عمومی","شخصی","کاری","ایده‌ها","مهم","مالی"];let tasks=[];let archived=[];let notes=[];let noteCategories=[...DEFAULT_NOTE_CATS];let currentMonth=new Date();let archiveOpen=false;let vaultReady=false;
+const $=id=>document.getElementById(id),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+function esc(v){return String(v||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;")}
+let saveTimer=null;async function persist(){
+  if(!vaultReady)return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    if(window.taskflowVault){ window.taskflowVault.save({tasks,archived,notes,noteCategories}).catch(()=>{}); }
+    else {
+      try{
+        localStorage.setItem(KEY,JSON.stringify(tasks));
+        localStorage.setItem(ARCHIVE_KEY,JSON.stringify(archived));
+        localStorage.setItem(NOTES_KEY,JSON.stringify(notes));
+        localStorage.setItem(NOTE_CATS_KEY,JSON.stringify(noteCategories));
+      }catch(e){}
+    }
+  },120);
+}
+function renderNoteCategories(){const filter=$("noteCategoryFilter"),select=$("noteCategory");if(!filter||!select)return;const currentFilter=filter.value||"",currentSelect=select.value||"عمومی";filter.innerHTML=`<option value="">همه دسته‌ها</option>`+noteCategories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");select.innerHTML=noteCategories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");filter.value=noteCategories.includes(currentFilter)?currentFilter:"";select.value=noteCategories.includes(currentSelect)?currentSelect:(noteCategories[0]||"عمومی")}
+function addNoteCategory(){const name=prompt("نام دسته جدید را وارد کنید:");if(!name)return;const c=name.trim().replace(/\s+/g," ");if(!c)return;if(noteCategories.includes(c))return toast("این دسته قبلاً وجود دارد");noteCategories.push(c);persist();renderNoteCategories();$("noteCategory").value=c;toast("دسته جدید اضافه شد")}
+function toast(t){$("toast").textContent=t;$("toast").style.opacity=1;setTimeout(()=>$("toast").style.opacity=0,2200)}
+function showNotesPage(){const app=document.querySelector('.app');if(!app)return;app.classList.add('notes-open');document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));const n=document.querySelector('.nav[href="#notes"]');if(n)n.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});renderNoteCategories();renderNotes()}
+function showDashboard(){const app=document.querySelector('.app');if(!app)return;app.classList.remove('notes-open');document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));const n=document.querySelector('.nav[href="#top"]');if(n)n.classList.add('active')}
+function openModal(id=""){$("modal").style.display="flex";$("editId").value=id;let t=tasks.find(x=>x.id===id);$("taskTitle").value=t?.title||"";$("taskDescription").value=t?.description||"";$("taskStatus").value=t?.status||"planned";$("taskPriority").value=t?.priority||"medium";$("taskDate").value=t?.date||"";$("taskTime").value=t?.time||""}
+function closeModal(){$("modal").style.display="none"}
+function saveTask(){let title=$("taskTitle").value.trim();if(!title)return toast("عنوان را وارد کنید");let id=$("editId").value,data={title,description:$("taskDescription").value.trim(),status:$("taskStatus").value,priority:$("taskPriority").value,date:$("taskDate").value,time:$("taskTime").value};if(id){Object.assign(tasks.find(x=>x.id===id),data);toast("ویرایش شد")}else{tasks.unshift({id:uid(),...data,createdAt:new Date().toISOString()});toast("فعالیت اضافه شد")}persist();closeModal();render()}
+function removeTask(id){if(!confirm("حذف شود؟"))return;tasks=tasks.filter(t=>t.id!==id);persist();render()}
+function toggleDone(id){
+  let t=tasks.find(x=>x.id===id);
+  if(!t)return;
+  if(t.status==="done"){
+    t.status="doing";
+    toast("فعالیت از بایگانی خارج شد");
+  }else{
+    t.status="done";
+    archived.unshift({...t,archivedAt:new Date().toISOString()});
+    tasks=tasks.filter(x=>x.id!==id);
+    toast("فعالیت انجام‌شده به بایگانی منتقل شد");
+  }
+  persist();render();renderArchive();
+}
+function renderArchive(){
+  const box=$("archiveList");
+  if(!box)return;
+  box.innerHTML=archived.length?archived.map(t=>`<div class="archive-item">
+    <div><div class="archive-title">${esc(t.title)}</div><div class="archive-meta">بایگانی شده در ${new Date(t.archivedAt||Date.now()).toLocaleString("fa-IR")}</div></div>
+    <div style="display:flex;gap:5px"><button class="iconbtn" onclick="restoreArchive('${t.id}')">↶</button><button class="iconbtn" onclick="deleteArchive('${t.id}')">×</button></div>
+  </div>`).join(""):'<div class="archive-empty">هنوز فعالیت انجام‌شده‌ای در بایگانی وجود ندارد.</div>';
+  $("archiveCount").textContent=archived.length+" مورد";
+}
+function toggleArchive(){
+  archiveOpen=!archiveOpen;
+  $("archivePanel").style.display=archiveOpen?"block":"none";
+  $("archiveToggle").textContent=archiveOpen?"بستن بایگانی":"بایگانی فعالیت‌های انجام‌شده";
+  if(archiveOpen)renderArchive();
+}
+function restoreArchive(id){
+  const t=archived.find(x=>x.id===id); if(!t)return;
+  const {archivedAt,...rest}=t;
+  tasks.unshift({...rest,status:"doing"});
+  archived=archived.filter(x=>x.id!==id);
+  persist();render();renderArchive();toast("فعالیت به فهرست اصلی بازگردانده شد");
+}
+function deleteArchive(id){
+  if(!confirm("این فعالیت برای همیشه حذف شود؟"))return;
+  archived=archived.filter(x=>x.id!==id);persist();render();renderArchive();toast("از بایگانی حذف شد");
+}
+function openNoteForm(id=""){
+  const form=$("noteForm"); if(!form)return;
+  renderNoteCategories();
+  form.style.display="block"; $("noteEditId").value=id;
+  const n=notes.find(x=>x.id===id);
+  $("noteTitle").value=n?.title||""; $("noteCategory").value=n?.category||"عمومی"; $("noteBody").value=n?.body||"";
+  $("noteTitle").focus();
+}
+function closeNoteForm(){
+  const form=$("noteForm"); if(!form)return;
+  form.style.display="none"; $("noteEditId").value=""; $("noteTitle").value=""; $("noteCategory").value=noteCategories[0]||"عمومی"; $("noteBody").value="";
+}
+function saveNote(){
+  const title=$("noteTitle").value.trim(), category=$("noteCategory").value, body=$("noteBody").value.trim(), id=$("noteEditId").value;
+  if(!title&&!body)return toast("عنوان یا متن یادداشت را وارد کنید");
+  const data={title:title||"بدون عنوان",category:category||"عمومی",body,updatedAt:new Date().toISOString()};
+  if(id){const n=notes.find(x=>x.id===id);if(n)Object.assign(n,data);toast("یادداشت ویرایش شد")}
+  else{notes.unshift({id:uid(),...data,createdAt:new Date().toISOString()});toast("یادداشت اضافه شد")}
+  persist(); closeNoteForm(); renderNotes();
+}
+function removeNote(id){
+  if(!confirm("این یادداشت حذف شود؟"))return;
+  notes=notes.filter(n=>n.id!==id); persist(); renderNotes(); toast("یادداشت حذف شد");
+}
+function renderNotes(){
+  renderNoteCategories();
+  const box=$("notesList"); if(!box)return;
+  const q=($("noteSearch")?.value||"").trim().toLowerCase();
+  const cat=$("noteCategoryFilter")?.value||"";
+  const list=notes.filter(n=>(!q||String(n.title||"").toLowerCase().includes(q)||String(n.body||"").toLowerCase().includes(q))&&(!cat||(n.category||"عمومی")===cat));
+  $("notesCount").textContent=(q||cat?`${list.length} از ${notes.length}`:`${notes.length}`)+" یادداشت";
+  box.innerHTML=list.length?list.map(n=>`<div class="note-item"><div class="note-head"><div><div class="note-title">${esc(n.title)}</div><span class="note-category">دسته: ${esc(n.category||"عمومی")}</span><div class="note-date">${new Date(n.updatedAt||n.createdAt||Date.now()).toLocaleString("fa-IR")}</div></div><div class="note-actions"><button class="iconbtn" onclick="openNoteForm('${n.id}')" title="ویرایش">✎</button><button class="iconbtn" onclick="removeNote('${n.id}')" title="حذف">×</button></div></div><div class="note-body">${esc(n.body||"بدون متن")}</div></div>`).join(""):'<div class="note-empty">'+((q||cat)?'یادداشتی با این فیلتر پیدا نشد.':'هنوز یادداشتی ثبت نشده است.')+'</div>';
+  renderReportNotesPrint();
+}
+function clearFilters(){$("search").value="";$("priorityFilter").value="";$("statusFilter").value="";$("dateFilter").value="";$("sortFilter").value="new";render()}
+function taskHTML(t){let st={planned:"برنامه‌ریزی شده",doing:"در حال انجام",done:"انجام شده",blocked:"متوقف شده"},pc={high:"زیاد",medium:"متوسط",low:"کم"},color={planned:"#ff9d1c",doing:"#287cff",done:"#20b982",blocked:"#ef4e5f"}[t.status]||"#8655ff";let cls=t.status==="done"?"green":t.status==="blocked"?"red":t.status==="doing"?"blue":"orange";return `<div class="task" style="--task-color:${color}"><div class="task-main"><div class="task-title">${esc(t.title)}</div><div class="task-desc">${esc(t.description||"بدون توضیحات")}</div><div class="meta"><span class="pill ${cls}">${st[t.status]}</span><span class="pill orange">اولویت: ${pc[t.priority]}</span>${t.date?`<span class="pill blue">📅 ${t.date}</span>`:""}${t.time?`<span class="pill">⏰ ${t.time}</span>`:""}</div></div><div class="task-actions"><button class="iconbtn" onclick="toggleDone('${t.id}')" title="تکمیل">✓</button><button class="iconbtn" onclick="openModal('${t.id}')">✎</button><button class="iconbtn" onclick="removeTask('${t.id}')">♲</button></div></div>`}
+function render(){updatePremiumCenter();let r=[...tasks],q=$("search").value.toLowerCase(),s=$("statusFilter").value,p=$("priorityFilter").value,d=$("dateFilter").value,sort=$("sortFilter").value;r=r.filter(t=>(!q||t.title.toLowerCase().includes(q)||(t.description||"").toLowerCase().includes(q))&&(!s||t.status===s)&&(!p||t.priority===p)&&(!d||t.date===d));if(sort==="old")r.reverse();if(sort==="priority"){let o={high:1,medium:2,low:3};r.sort((a,b)=>o[a.priority]-o[b.priority])}$("taskList").innerHTML=r.length?r.map(taskHTML).join(""):`<div class="empty">فعالیتی پیدا نشد.</div>`;updateStats();renderCalendar();fillDates()}
+function quickFilter(type){
+  $("search").value="";
+  $("priorityFilter").value="";
+  $("statusFilter").value="";
+  $("dateFilter").value="";
+  if(type==="today"){
+    const nowLocal=new Date(),today=`${nowLocal.getFullYear()}-${String(nowLocal.getMonth()+1).padStart(2,"0")}-${String(nowLocal.getDate()).padStart(2,"0")}`;
+    fillDates();
+    if(!$(`dateFilter`).querySelector(`option[value="${today}"]`)) $(`dateFilter`).insertAdjacentHTML("beforeend",`<option value="${today}">${today}</option>`);
+    $("dateFilter").value=today;
+  }else if(type==="high"){
+    $("priorityFilter").value="high";
+  }else if(type==="doing"){
+    $("statusFilter").value="doing";
+  }
+  render();
+}
+function getCompletedCount(){
+  const activeDone=tasks.filter(t=>t.status==="done");
+  const seen=new Set(activeDone.map(t=>t.id).filter(Boolean));
+  const archivedDone=archived.filter(t=>t && (t.status==="done" || t.archivedAt));
+  return activeDone.length+archivedDone.filter(t=>!t.id || !seen.has(t.id)).length;
+}
+function getStatusCounts(){
+  return {
+    done:getCompletedCount(),
+    doing:tasks.filter(t=>t.status==="doing").length,
+    planned:tasks.filter(t=>t.status==="planned").length,
+    blocked:tasks.filter(t=>t.status==="blocked").length
+  };
+}
+function renderComparisonChart(){
+  const group=document.getElementById("comparisonBars"); if(!group)return;
+  const c=getStatusCounts();
+  const vals=[
+    {label:"انجام‌شده",value:c.done,color:"#25b985"},
+    {label:"در حال انجام",value:c.doing,color:"#4b9fff"},
+    {label:"برنامه‌ریزی",value:c.planned,color:"#7654e8"},
+    {label:"مسدود",value:c.blocked,color:"#ef5b63"}
+  ];
+  const max=Math.max(1,...vals.map(x=>x.value)),base=200,maxH=170,centers=[140,290,440,590],barW=76;
+  group.innerHTML=vals.map((x,i)=>{
+    const h=x.value?Math.max(4,x.value/max*maxH):3,y=base-h;
+    return `<rect class="comp-bar" x="${centers[i]-barW/2}" y="${y}" width="${barW}" height="${h}" rx="14" fill="${x.color}"/>
+      <text class="comp-value" x="${centers[i]}" y="${Math.max(14,y-9)}" text-anchor="middle">${x.value}</text>
+      <text class="comp-label" x="${centers[i]}" y="218" text-anchor="middle">${x.label}</text>`;
+  }).join("");
+}
+function renderLineChart(){
+  const grid=$("lineGrid"),path=$("linePath"),area=$("lineArea"),points=$("linePoints"),labels=$("lineLabels"),summary=$("trendSummary");
+  if(!grid||!path||!area||!points||!labels)return;
+  const today=new Date();today.setHours(0,0,0,0);
+  const days=[];
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);days.push(d)}
+  const isoLocal=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`};
+  const vals=days.map(d=>{const iso=isoLocal(d);return tasks.filter(t=>String(t.date||"").slice(0,10)===iso).length});
+  const max=Math.max(1,...vals), left=42,right=700,top=20,bottom=205,w=right-left,h=bottom-top;
+  const x=i=>left+(w*(i/(vals.length-1))), y=v=>bottom-(v/max*h);
+  let g='';for(let i=0;i<=4;i++){const yy=top+(h*i/4);const value=Math.round(max-(max*i/4));g+=`<line class="line-grid" x1="${left}" x2="${right}" y1="${yy}" y2="${yy}"/><text class="line-label" x="30" y="${yy+3}" text-anchor="end">${value}</text>`}g+=`<line class="line-axis" x1="${left}" x2="${right}" y1="${bottom}" y2="${bottom}"/>`;grid.innerHTML=g;
+  const pts=vals.map((v,i)=>[x(i),y(v)]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ');
+  const areaD=`M ${pts[0][0]} ${bottom} ${pts.map(p=>`L ${p[0]} ${p[1]}`).join(' ')} L ${pts[pts.length-1][0]} ${bottom} Z`;
+  path.setAttribute('d',d);area.setAttribute('d',areaD);
+  points.innerHTML=pts.map((p,i)=>`<circle class="line-point" cx="${p[0]}" cy="${p[1]}" r="5"><title>${vals[i]} فعالیت</title></circle>`).join('');
+  labels.innerHTML=days.map((d,i)=>`<text class="line-label" x="${x(i)}" y="229" text-anchor="middle">${new Intl.DateTimeFormat('fa-IR',{weekday:'short'}).format(d)}</text><text class="line-label" x="${x(i)}" y="242" text-anchor="middle">${new Intl.DateTimeFormat('fa-IR',{day:'2-digit'}).format(d)}</text>`).join('');
+  const recent=vals.reduce((a,b)=>a+b,0);summary.textContent=`${recent} فعالیت در ۷ روز اخیر`;
+}
+function updateStats(){
+  const c=getStatusCounts();
+  const total=tasks.length+archived.length;
+  const nowLocal=new Date(),today=`${nowLocal.getFullYear()}-${String(nowLocal.getMonth()+1).padStart(2,"0")}-${String(nowLocal.getDate()).padStart(2,"0")}`;
+  const late=tasks.filter(t=>t.date&&t.date<today&&t.status!=="done").length;
+  const pct=total?Math.round(c.done/total*100):0;
+  $("total").textContent=total;$("doing").textContent=c.doing;$("done").textContent=c.done;$("late").textContent=late;$("progressText").textContent=pct+"%";
+  $("legendDone").textContent=c.done;$("legendDoing").textContent=c.doing;$("legendPlan").textContent=c.planned;$("legendBlock").textContent=c.blocked;
+  $("bDone").textContent=c.done;$("bDoing").textContent=c.doing;$("bPlan").textContent=c.planned;$("bBlocked").textContent=c.blocked;
+  $("statusTotal").textContent=total;
+  renderComparisonChart();
+  renderLineChart();
+  const a=total?c.done/total*360:0,b=total?(c.done+c.doing)/total*360:a,d=total?(c.done+c.doing+c.planned)/total*360:b;
+  $("statusDonut").style.background=`conic-gradient(#20b982 0 ${a}deg,#287cff ${a}deg ${b}deg,#8a50ff ${b}deg ${d}deg,#ef4e5f ${d}deg 360deg)`;
+  showAlerts();
+}
+
+function updatePremiumCenter(){
+  const c=getStatusCounts();
+  const total=tasks.length+archived.length;
+  const pct=total?Math.round(c.done/total*100):0;
+  const now=new Date();
+  const iso=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  const weekStart=new Date(now);weekStart.setDate(now.getDate()-6);weekStart.setHours(0,0,0,0);
+  const weekly=tasks.filter(t=>{if(!t.date)return false;const d=new Date(t.date+"T00:00:00");return d>=weekStart&&d<=now}).length;
+  const today=tasks.filter(t=>t.date===iso && t.status!=="done").sort((a,b)=>{const pa={high:1,medium:2,low:3},sa={doing:1,planned:2,blocked:3};return (pa[a.priority]||9)-(pa[b.priority]||9)||(sa[a.status]||9)-(sa[b.status]||9)});
+  const list=$("todayFocusList"), count=$("todayFocusCount"), rate=$("completionRate"), wf=$("weeklyFocus"), meta=$("focusMeta"), meter=$("focusMeter");
+  if(!list)return;
+  rate.textContent=pct+"%";wf.textContent=weekly;count.textContent=today.length+" مورد";
+  meta.textContent=today.length?`${today.length} کار باز برای امروز؛ ${c.doing} فعالیت در حال انجام.`:`امروز کار باز مهمی ثبت نشده؛ زمان مناسبی برای برنامه‌ریزی است.`;
+  meter.style.width=Math.min(100,Math.max(0,pct))+"%";
+  list.innerHTML=today.length?today.slice(0,3).map(t=>`<div class="focus-item"><b>${esc(t.title)}</b><span>${t.time||"بدون زمان"} • ${t.priority==="high"?"اولویت زیاد":t.priority==="medium"?"اولویت متوسط":"اولویت کم"}</span></div>`).join(""):`<div class="focus-empty">هنوز فعالیت مهمی برای امروز ثبت نشده است.</div>`;
+}
+
+function fillDates(){let sel=$("dateFilter"),cur=sel.value,dates=[...new Set(tasks.map(t=>t.date).filter(Boolean))].sort();sel.innerHTML='<option value="">انتخاب تاریخ</option>'+dates.map(d=>`<option value="${d}">${d}</option>`).join("");sel.value=cur}
+function renderCalendar(){let y=currentMonth.getFullYear(),m=currentMonth.getMonth(),f=new Date(y,m,1),last=new Date(y,m+1,0);$("monthTitle").textContent=new Intl.DateTimeFormat("fa-IR",{year:"numeric",month:"long"}).format(f);let h="";for(let i=0;i<f.getDay();i++)h+="<div></div>";let now=new Date();for(let d=1;d<=last.getDate();d++){let dt=new Date(y,m,d),iso=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,today=dt.toDateString()===now.toDateString(),has=tasks.some(t=>t.date===iso);h+=`<div class="day ${today?"today":""} ${has?"has":""}" onclick="$('dateFilter').value='${iso}';render()">${d}</div>`}$("days").innerHTML=h}
+function changeMonth(n){currentMonth.setMonth(currentMonth.getMonth()+n);renderCalendar()}
+function getAlerts(){
+  const now=new Date(),today=now.toISOString().slice(0,10);
+  const alerts=[];
+  tasks.forEach(t=>{
+    if(t.status==="blocked")alerts.push({type:"blocked",icon:"⛔",title:"فعالیت متوقف شده",text:t.title});
+    if(t.date&&t.status!=="done"){
+      if(t.date<today)alerts.push({type:"overdue",icon:"🔴",title:"فعالیت عقب‌افتاده",text:`${t.title} — موعد ${t.date}`});
+      else if(t.date===today)alerts.push({type:"today",icon:"🔔",title:"موعد امروز",text:t.title});
+    }
+  });
+  return alerts;
+}
+function showAlerts(){
+  const alerts=getAlerts(),btn=$("alertBtn"),count=$("alertCount"),list=$("alertList");
+  if(!btn||!count||!list)return;
+  count.textContent=alerts.length;
+  btn.classList.toggle("has-alert",alerts.length>0);
+  list.innerHTML=alerts.length?alerts.map(a=>`<div class="alert-row ${a.type}"><span>${a.icon}</span><div><strong>${a.title}</strong>${esc(a.text)}</div></div>`).join(""):'<div class="alert-empty">در حال حاضر هشداری وجود ندارد. ✨</div>';
+}
+function sendBrowserAlert(){
+  const alerts=getAlerts();
+  if(alerts.length&&"Notification" in window&&Notification.permission==="granted") new Notification("TaskFlow — هشدار",{body:alerts[0].title+" : "+alerts[0].text});
+}
+function toggleAlerts(){
+  if("Notification" in window&&Notification.permission==="default") Notification.requestPermission();
+  const p=$("alertPanel"); if(!p)return;
+  const open=p.style.display!=="block"; p.style.display=open?"block":"none";
+  if(open)showAlerts();
+}
+async function lockApp(){if(!vaultReady)return;await window.taskflowVault.lock();vaultReady=false;tasks=[];archived=[];notes=[];noteCategories=[...DEFAULT_NOTE_CATS];document.querySelector("#lockScreen").classList.add("show");const p=$("lockPassword"),p2=$("lockPassword2"),btn=$("lockBtn"),sub=$("lockSub");sub.textContent="برای باز کردن قفل، رمز عبور خود را وارد کنید.";p2.style.display="none";btn.textContent="باز کردن قفل";btn.onclick=async()=>{try{const data=await window.taskflowVault.unlock(p.value);if(!data)throw new Error();tasks=data.tasks||[];archived=data.archived||[];notes=data.notes||[];noteCategories=Array.from(new Set([...DEFAULT_NOTE_CATS,...(data.noteCategories||[])]));vaultReady=true;$("lockScreen").classList.remove("show");renderNoteCategories();render();renderArchive();renderNotes();p.value="";lockFail("")}catch(e){lockFail("رمز عبور نادرست است.");p.value="";p.focus()}};p.focus()}
+function updateClock(){
+  let n=new Date(),h=n.getHours()%12,m=n.getMinutes(),s=n.getSeconds();
+  $("clockTime").textContent=n.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  $("clockDate").textContent=n.toLocaleDateString("fa-IR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const hd=h*30+m*.5, md=m*6+s*.1, sd=s*6;
+  $("clockTime");
+  const H=document.querySelector(".hand.h"),M=document.querySelector(".hand.m"),S=document.querySelector(".hand.s");
+  if(H)H.style.transform=`translate(-50%,-100%) rotate(${hd}deg)`;
+  if(M)M.style.transform=`translate(-50%,-100%) rotate(${md}deg)`;
+  if(S)S.style.transform=`translate(-50%,-100%) rotate(${sd}deg)`;
+}
+function buildReportNotesHtml(){
+  const list=notes.slice().sort((a,b)=>new Date(b.updatedAt||b.createdAt||0)-new Date(a.updatedAt||a.createdAt||0));
+  if(!list.length)return '<div class="report-notes-empty">هنوز یادداشتی ثبت نشده است.</div>';
+  return list.map((n,i)=>`<div class="report-note-row"><div class="report-note-index">${i+1}</div><div class="report-note-main"><div class="report-note-title">${esc(n.title||"بدون عنوان")}</div><div class="report-note-meta">دسته: ${esc(n.category||"عمومی")} | تاریخ: ${new Date(n.updatedAt||n.createdAt||Date.now()).toLocaleString("fa-IR")}</div><div class="report-note-body">${esc(n.body||"بدون متن")}</div></div></div>`).join("");
+}
+function renderReportNotesPrint(){const box=$("reportNotesPrintList");if(box)box.innerHTML=buildReportNotesHtml()}
+function exportExcel(){
+  const all=[...tasks,...archived.map(t=>({...t,status:"done"}))];
+  const rows=[["نوع رکورد","عنوان","توضیحات / متن","وضعیت / دسته","اولویت","تاریخ","ساعت"]];
+  all.forEach(t=>rows.push(["فعالیت",t.title,t.description||"",t.status,t.priority,t.date||"",t.time||""]));
+  notes.forEach(n=>rows.push(["یادداشت",n.title||"",n.body||"",n.category||"عمومی","",new Date(n.updatedAt||n.createdAt||Date.now()).toLocaleDateString("fa-IR"),""]));
+  rows.push([],["گزارش جداگانه یادداشت‌ها"],["ردیف","عنوان یادداشت","دسته","متن یادداشت","تاریخ"]);
+  notes.forEach((n,i)=>rows.push([i+1,n.title||"",n.category||"عمومی",n.body||"",new Date(n.updatedAt||n.createdAt||Date.now()).toLocaleString("fa-IR")]));
+  const csv="\uFEFF"+rows.map(r=>r.map(x=>`"${String(x??"").replaceAll('"','""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"application/vnd.ms-excel;charset=utf-8"}));a.download="TaskFlow-Report.xls";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("گزارش Excel شامل فعالیت‌ها و یادداشت‌ها آماده شد")
+}
+function exportPDF(){renderReportNotesPrint();document.title="TaskFlow - گزارش شامل یادداشت‌ها";window.print();setTimeout(()=>document.title="TaskFlow — داشبورد مدیریت فعالیت‌ها",700)}
+function printReport(){renderReportNotesPrint();document.title="TaskFlow - گزارش شامل یادداشت‌ها";window.print();setTimeout(()=>document.title="TaskFlow — داشبورد مدیریت فعالیت‌ها",700)}
+
+function backup(){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({version:"13.3",tasks,archived,notes,noteCategories},null,2)],{type:"application/json"}));a.download="TaskFlow-Backup.json";a.click();toast("پشتیبان کامل آماده شد")}
+function restore(){let i=document.createElement("input");i.type="file";i.accept=".json";i.onchange=e=>{if(!e.target.files?.[0])return;let r=new FileReader();r.onload=x=>{try{const data=JSON.parse(x.target.result);if(Array.isArray(data)){tasks=data}else{tasks=Array.isArray(data.tasks)?data.tasks:[];archived=Array.isArray(data.archived)?data.archived:[];notes=Array.isArray(data.notes)?data.notes:[];noteCategories=Array.from(new Set([...DEFAULT_NOTE_CATS,...(Array.isArray(data.noteCategories)?data.noteCategories:[]),...notes.map(n=>n.category||"عمومی")]));}persist();renderNoteCategories();render();renderArchive();renderNotes();toast("بازیابی شد")}catch{toast("فایل نامعتبر است")}};r.readAsText(e.target.files[0])};i.click()}
+function toggleDark(){
+  document.body.classList.toggle("dark");
+  localStorage.setItem("taskflow_dark",document.body.classList.contains("dark")?"1":"0");
+  toast(document.body.classList.contains("dark")?"حالت شب فعال شد":"حالت روشن فعال شد");
+}
+if(!tasks.length){tasks=[
+{id:uid(),title:"طراحی رابط کاربری بخش گزارش‌ها",description:"طراحی UI/UX برای بخش گزارش‌ها و نمودارها",status:"doing",priority:"high",date:"",time:"10:30"},
+{id:uid(),title:"تهیه گزارش عملکرد ماهانه",description:"جمع‌آوری داده‌ها و تهیه گزارش ماهانه",status:"done",priority:"medium",date:"",time:"14:00"},
+{id:uid(),title:"بررسی و پاسخ به ایمیل‌ها",description:"بررسی ایمیل‌های دریافتی و پاسخ به موارد مهم",status:"done",priority:"low",date:"",time:"09:00"},
+{id:uid(),title:"برنامه‌ریزی جلسه تیمی",description:"تنظیم زمان جلسه و ارسال دعوت‌نامه",status:"planned",priority:"high",date:"",time:"11:00"},
+{id:uid(),title:"تحلیل نیازمندی‌های کاربران",description:"تحلیل و اولویت‌بندی درخواست‌های کاربران",status:"planned",priority:"medium",date:"",time:"16:30"}
+];persist()}
+if(localStorage.getItem("taskflow_dark")==="1")document.body.classList.add("dark");
+async function initVault(){
+  const screen=$("lockScreen"),sub=$("lockSub"),p=$("lockPassword"),p2=$("lockPassword2"),btn=$("lockBtn");
+  // Standalone browser mode: use localStorage, do not leave the app locked.
+  if(!window.taskflowVault){
+    vaultReady=true;
+    try{
+      const saved=JSON.parse(localStorage.getItem(KEY)||"null");
+      if(Array.isArray(saved)) tasks=saved;
+      const savedArchive=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||"[]");
+      archived=Array.isArray(savedArchive)?savedArchive:[];
+      const savedNotes=JSON.parse(localStorage.getItem(NOTES_KEY)||"[]");
+      notes=Array.isArray(savedNotes)?savedNotes:[];
+      const savedCats=JSON.parse(localStorage.getItem(NOTE_CATS_KEY)||"[]");
+      noteCategories=Array.from(new Set([...DEFAULT_NOTE_CATS,...(Array.isArray(savedCats)?savedCats:[]),...notes.map(n=>n.category||"عمومی")]));
+    }catch(e){ /* keep in-memory defaults */ }
+    screen.classList.remove("show");
+    renderNoteCategories(); render(); renderArchive(); renderNotes(); showAlerts();
+    return;
+  }
+  try{
+    const exists=await window.taskflowVault.exists();
+    screen.classList.add("show");
+    if(exists){
+      sub.textContent="برای دسترسی به اطلاعات، رمز عبور خود را وارد کنید.";
+      p2.style.display="none"; btn.textContent="ورود";
+      btn.onclick=async()=>{try{
+        const data=await window.taskflowVault.unlock(p.value); if(!data)throw new Error("bad");
+        tasks=Array.isArray(data.tasks)?data.tasks:[]; archived=Array.isArray(data.archived)?data.archived:[]; notes=Array.isArray(data.notes)?data.notes:[];
+        noteCategories=Array.from(new Set([...DEFAULT_NOTE_CATS,...(Array.isArray(data.noteCategories)?data.noteCategories:[]),...notes.map(n=>n.category||"عمومی")]));
+        vaultReady=true; screen.classList.remove("show"); renderNoteCategories(); render(); renderArchive(); renderNotes(); showAlerts(); setInterval(showAlerts,60000);
+      }catch(e){lockFail("رمز عبور نادرست است.");p.value="";p.focus()}};
+      p.onkeydown=e=>{if(e.key==="Enter")btn.click()};
+    }else{
+      sub.textContent="برای اولین اجرا یک رمز عبور قوی تعیین کنید. اگر رمز را فراموش کنید، بازیابی خودکار امکان‌پذیر نیست.";
+      p2.style.display="block"; btn.textContent="ایجاد رمز و ورود";
+      btn.onclick=async()=>{
+        const a=p.value,b=p2.value; if(a.length<6)return lockFail("رمز باید حداقل ۶ کاراکتر باشد."); if(a!==b)return lockFail("تکرار رمز عبور یکسان نیست.");
+        try{
+          const legacyTasks=JSON.parse(localStorage.getItem(KEY)||"[]"),legacyArchived=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||"[]"),legacyNotes=JSON.parse(localStorage.getItem(NOTES_KEY)||"[]"),legacyCats=JSON.parse(localStorage.getItem(NOTE_CATS_KEY)||"[]");
+          tasks=Array.isArray(legacyTasks)?legacyTasks:[]; archived=Array.isArray(legacyArchived)?legacyArchived:[]; notes=Array.isArray(legacyNotes)?legacyNotes:[];
+          noteCategories=Array.from(new Set([...DEFAULT_NOTE_CATS,...(Array.isArray(legacyCats)?legacyCats:[]),...notes.map(n=>n.category||"عمومی")]));
+          await window.taskflowVault.create({tasks,archived,notes,noteCategories},a);
+          localStorage.removeItem(KEY); localStorage.removeItem(ARCHIVE_KEY); localStorage.removeItem(NOTES_KEY); localStorage.removeItem(NOTE_CATS_KEY);
+          vaultReady=true; screen.classList.remove("show"); renderNoteCategories(); render(); renderArchive(); renderNotes(); showAlerts(); setInterval(showAlerts,60000);
+        }catch(e){lockFail("خطا در ایجاد مخزن امن اطلاعات.")}
+      };
+      p.onkeydown=e=>{if(e.key==="Enter")btn.click()}; p2.onkeydown=e=>{if(e.key==="Enter")btn.click()};
+    }
+    p.focus();
+  }catch(e){lockFail("خطا در باز کردن مخزن اطلاعات.")}
+}
+function lockFail(t){const e=$("lockError");if(e)e.textContent=t}
+updateClock();setInterval(updateClock,1000);initVault();
+</script>
+<section class="report-notes-print" aria-label="گزارش یادداشت‌ها"><div class="report-notes-print-head"><div class="title">گزارش یادداشت‌ها</div><div class="sub">عنوان، دسته‌بندی، متن و تاریخ آخرین ثبت یا ویرایش</div></div><div class="report-notes-print-list" id="reportNotesPrintList"></div></section>
+</body></html>
